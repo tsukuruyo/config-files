@@ -59,7 +59,10 @@
     "allowUnsandboxedCommands": false,
     "failIfUnavailable": true,
     "network": {
-      "allowLocalBinding": false
+      "allowLocalBinding": true
+    },
+    "filesystem": {
+      "allowRead": ["~/.local/share/mise/installs"]
     },
     "excludedCommands": [
       "docker build *",
@@ -125,6 +128,7 @@
       "orca status *",
       "orca terminal list *",
       "orca terminal read *",
+      "orca terminal close *",
       "orca terminal create *",
       "orca terminal send *",
       "orca terminal show *",
