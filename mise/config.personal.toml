@@ -9,7 +9,7 @@ dotnet = "11"
 # Apps
 # Photoshop, Premiere Pro and the other Adobe apps are installed from it
 "brew-cask:adobe-creative-cloud" = "latest"
-"brew-cask:android-commandlinetools" = "latest"
+"brew-cask:android-studio" = "latest"
 "brew-cask:comfy" = "latest"
 "brew-cask:epic-games" = "latest"
 "brew-cask:godot" = "latest"
