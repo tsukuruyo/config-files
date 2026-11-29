@@ -58,6 +58,7 @@ adopt = true
 
 [tools]
 go = "1.27"
+"go:honnef.co/go/tools/cmd/staticcheck" = "2026.2.2"
 python = "3.15"
 
 # macOS settings, as this Mac already had them unless noted.
