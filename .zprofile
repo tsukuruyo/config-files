@@ -9,3 +9,8 @@ source ~/.orbstack/shell/init.zsh 2>/dev/null || :
 # --------------------------------------------------------------------------------
 export ANDROID_HOME="${HOME}/Library/Android/sdk"
 export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:${PATH}"
+
+# --------------------------------------------------------------------------------
+# .NET Core SDK tools
+# --------------------------------------------------------------------------------
+export PATH="$PATH:${HOME}/.dotnet/tools"
