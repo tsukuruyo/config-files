@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install Homebrew, mise and (on the dev Macs) Orca, then hand ~/.config/mise to this repository.
+# Install Homebrew, mise and (on the dev Macs) Orca and Docker Sandboxes, then hand ~/.config/mise to this repository.
 # Everything else (packages, dotfiles, macOS defaults) comes from `mise bootstrap`.
 # Usage: make bootstrap PROFILE=personal|work|shop (or scripts/bootstrap.sh personal|work|shop)
 set -eu
@@ -51,6 +51,13 @@ fi
 # An Orca installed by hand is left alone: it updates itself. The shop Mac does not get it.
 if [ "$dev" = 1 ] && [ ! -d "$appdir/Orca.app" ]; then
   "$brew_bin" install --cask stablyai/orca/orca
+fi
+
+# Docker Sandboxes' cask uses DSL that mise cannot evaluate (uninstall_preflight_steps),
+# so brew installs it. brew asks to trust a third-party tap before installing from it.
+if [ "$dev" = 1 ]; then
+  "$brew_bin" trust docker/tap
+  "$brew_bin" install --cask docker/tap/sbx
 fi
 
 mkdir -p "$config_dir"

@@ -3,7 +3,7 @@
 
 .PHONY: bootstrap lint plan skills status sync upgrade
 
-# Install Homebrew, mise and Orca and link mise/ (usage: make bootstrap PROFILE=personal|work|shop)
+# Install Homebrew, mise, Orca and Docker Sandboxes and link mise/ (usage: make bootstrap PROFILE=personal|work|shop)
 bootstrap:
 	scripts/bootstrap.sh $(PROFILE)
 

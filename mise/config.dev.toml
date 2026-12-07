@@ -26,8 +26,6 @@ pnpm = "12"
 "brew-cask:chatgpt" = "latest"
 "brew-cask:claude" = "latest"
 "brew-cask:orbstack" = "latest"
-# Docker Sandboxes. mise reads the tap from GitHub itself, so no brew tap or brew trust is needed
-"brew-cask:docker/tap/sbx" = "latest"
 "brew-cask:google-gemini" = "latest"
 "brew-cask:libreoffice" = "latest"
 "brew-cask:linear" = "latest"
