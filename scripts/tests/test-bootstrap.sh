@@ -69,6 +69,9 @@ mkdir -p "$work/personal-apps/Orca.app"
 : >"$work/personal-brew.log"
 run_bootstrap "$home" personal >/dev/null || fail "bootstrap.sh with Orca already there exited with $?"
 grep -q 'orca' "$work/personal-brew.log" && fail "bootstrap.sh reinstalled an Orca that is already there"
+# Docker Sandboxes comes from Docker's tap, whose cask mise cannot evaluate: brew trusts the tap, then installs it.
+[[ $(grep 'docker/tap' "$work/personal-brew.log" 2>/dev/null) == $'brew trust docker/tap\nbrew install --cask docker/tap/sbx' ]] ||
+  fail "bootstrap.sh does not trust docker/tap and then install sbx with brew"
 
 # The shop Mac gets the shared layer and its own, without the dev layer or Orca.
 home=$(new_home shop)
@@ -76,6 +79,7 @@ run_bootstrap "$home" shop >/dev/null || fail "bootstrap.sh shop exited with $?"
 [[ $(cat "$home/.config/mise/miserc.local.toml" 2>/dev/null) == 'env = ["shop"]' ]] ||
   fail "miserc.local.toml does not select shop only"
 grep -q 'orca' "$work/shop-brew.log" 2>/dev/null && fail "bootstrap.sh installed Orca on the shop Mac"
+grep -q 'docker/tap' "$work/shop-brew.log" 2>/dev/null && fail "bootstrap.sh installed sbx on the shop Mac"
 
 mkdir -p "$home/.config/mise"
 echo 'env = ["kept"]' >"$home/.config/mise/miserc.local.toml"
@@ -436,6 +440,7 @@ grep -qE 'AskUserQuestion|\{\{' "$repo/codex/AGENTS.md" 2>/dev/null && fail "cod
 # Orca has no settings file to manage, and scripts/bootstrap.sh installs the app:
 # as a mise package its tap cask would need Ruby 3 on every new Mac.
 grep -qF 'stablyai/orca' "$repo/mise/config.toml" && fail "mise/config.toml declares Orca, which mise cannot read without Ruby 3"
+grep -qF 'docker/tap/sbx' "$repo/mise/config.dev.toml" && fail "mise/config.dev.toml declares sbx, whose cask mise cannot evaluate"
 
 # Ghostty: one theme (a later one silently wins), and every font is installed by a cask.
 [[ $(grep -c '^theme = ' "$repo/ghostty/config" 2>/dev/null || true) == 1 ]] ||
