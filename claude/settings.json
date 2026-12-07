@@ -143,6 +143,11 @@
       "orca worktree ps *",
       "orca worktree set *",
       "orca worktree show *",
+      "sbx create *",
+      "sbx inspect *",
+      "sbx ls *",
+      "sbx run *",
+      "sbx version *",
       "unity *"
     ],
     "credentials": {
@@ -366,7 +371,9 @@
       "Bash(orca workspace cleanup run *)",
       "Bash(orca worktree rm *)",
       "Bash(orca worktree set *)",
-      "Bash(rm *)"
+      "Bash(rm *)",
+      "Bash(sbx create *)",
+      "Bash(sbx run *)"
     ],
     "deny": [
       "Bash(brew *)",
@@ -392,6 +399,12 @@
       "Bash(orca exec *)",
       "Bash(orca plugin *)",
       "Bash(pkill *)",
+      "Bash(sbx cp *)",
+      "Bash(sbx login *)",
+      "Bash(sbx logout *)",
+      "Bash(sbx policy *)",
+      "Bash(sbx reset *)",
+      "Bash(sbx secret *)",
       "Bash(ssh *)",
       "Bash(sudo *)",
       "Edit(.claude/settings*.json)",
