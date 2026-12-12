@@ -53,6 +53,7 @@
       }
     }
   },
+  "outputStyle": "Concise",
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
@@ -62,7 +63,10 @@
       "allowLocalBinding": true
     },
     "filesystem": {
-      "allowRead": ["~/.local/share/mise/installs"]
+      "allowRead": [
+        "~/.local/share/mise/installs",
+        "~/.local/share/mizex"
+        ]
     },
     "excludedCommands": [
       "docker build *",
@@ -306,6 +310,7 @@
       "Bash(orca worktree list *)",
       "Bash(orca worktree ps *)",
       "Bash(orca worktree show *)",
+      "Bash(mizex *)",
       "Bash(unity command console get *)",
       "Bash(unity command console status *)",
       "Bash(unity command test run *)",
