@@ -19,7 +19,8 @@
   "enabledPlugins": {
     "security-guidance@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "unity@unity-agent-plugin": true
+    "unity@unity-agent-plugin": true,
+    "obsidian@obsidian-skills": true
   },
   "extraKnownMarketplaces": {
     "knowledge-work-plugins": {
@@ -50,6 +51,12 @@
       "source": {
         "source": "github",
         "repo": "Unity-Technologies/unity-agent-plugin"
+      }
+    },
+    "obsidian-skills": {
+      "source": {
+        "source": "github",
+        "repo": "obsidianmd/obsidian-skills"
       }
     }
   },
@@ -95,6 +102,11 @@
       "gh pr view *",
       "gh repo edit *",
       "gh repo view *",
+      "gh release create *",
+      "gh release delete *",
+      "gh release edit *",
+      "gh release new *",
+      "gh release upload *",
       "gh run list *",
       "gh run view *",
       "gh run watch *",

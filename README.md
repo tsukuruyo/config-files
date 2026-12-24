@@ -36,6 +36,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 ## 日々の同期
 
 - `make sync` を実行する。`git pull` してから `mise bootstrap` を実行し、宣言との差分だけが適用される
+- `codex/requirements.toml` か `claude/managed-settings.json` が変わったときは、`make sync` のあとに `make install-etc` を実行する。`/etc/codex` と `/Library/Application Support/ClaudeCode` に書き込むので、sudoのパスワードを聞かれる
 - `make plan` で、`mise bootstrap` が何を変えるかを実行前に確かめられる。`make status` で、それぞれの部分の状態を見られる
 - コミットする前に `make lint` を実行する。shellcheckでシェルスクリプトを検査し、gitleaksで作業ツリーに秘密がないかを探す
 
