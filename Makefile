@@ -1,7 +1,7 @@
 # make is the one task runner a new Mac has (from the Xcode Command Line Tools),
 # so this repository keeps its tasks here rather than in a justfile.
 
-.PHONY: bootstrap lint plan skills status sync upgrade
+.PHONY: bootstrap install-etc lint plan skills status sync upgrade
 
 # Install Homebrew, mise, Orca and Docker Sandboxes and link mise/ (usage: make bootstrap PROFILE=personal|work|shop)
 bootstrap:
@@ -15,6 +15,7 @@ plan:
 status:
 	mise bootstrap status
 
+# Install the system-wide Codex and Claude Code settings (needs sudo, so sync leaves it out)
 install-etc:
 	# codex
 	sudo mkdir -p /etc/codex
@@ -24,7 +25,7 @@ install-etc:
 	sudo install -m 644 -o root -g admin claude/managed-settings.json "/Library/Application Support/ClaudeCode/managed-settings.json"
 
 # Pull the latest config and apply it
-sync: install-etc
+sync:
 	git pull
 	mise bootstrap --verbose
 
