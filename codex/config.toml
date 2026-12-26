@@ -66,6 +66,7 @@ followUpQueueMode = "steer"
 conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = false
 avatar-overlay-pet-visible = false
+confirm-before-close = "never"
 
 [features]
 network_proxy = true
