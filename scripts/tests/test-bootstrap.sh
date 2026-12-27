@@ -379,6 +379,8 @@ assert not any("git push" in r for r in s["permissions"]["deny"]), "git push is 
 writes = {"Bash(orca bot *)", "Bash(orca linear label *)", "Bash(orca linear status *)"}
 assert not writes & set(s["permissions"].get("allow", [])), "a command that changes things runs without auto mode's check"
 deny = s["permissions"]["deny"]
+# A ! rule only carves out of the rules listed before it.
+assert all(deny.index("Read(.env.*)") < deny.index(f"Read(!.env.{x})") for x in ("example", "sample")), "the .env.example exceptions do nothing"
 # Bash rules match each subcommand on its own and redirects go to file rules, so a rule
 # with a pipe or starting with > never matches; argument patterns are easy to sidestep.
 assert not [r for r in deny if "|" in r or r.startswith("Bash(>")], "a deny rule can never match"
@@ -404,7 +406,7 @@ python3 -I - "$repo/claude/settings.json" <<'PY' || fail "claude/settings.json h
 import json, sys
 s = json.load(open(sys.argv[1]))
 # Top-level copies of these are not settings, so the restrictions would silently not apply.
-assert not {"disableBypassPermissionsMode", "dangerouslyDisableSandbox", "voiceEnabled"} & set(s), "misplaced or legacy key"
+assert not {"disableBypassPermissionsMode", "dangerouslyDisableSandbox", "voiceEnabled", "skipAutoPermissionPrompt"} & set(s), "misplaced or legacy key"
 assert s["permissions"].get("disableBypassPermissionsMode") == "disable", "bypass mode allowed"
 assert s["sandbox"].get("allowUnsandboxedCommands") is False, "commands can leave the sandbox"
 assert s.get("tui") == "fullscreen" and "CLAUDE_CODE_NO_FLICKER" not in s.get("env", {}), "use tui, not the env var"
