@@ -62,10 +62,25 @@ git clean -f # -n
 git clean -n --no-dry-run -f
 git clean -f --exclude -n
 git clean -f x-n
+rm>/dev/null -rf x
+sudo</dev/null ls
+git clean -fd > -n
+git clean -fd >| -n
+git clean -fd >& -n
+git clean -fd . \>| echo -n
+git reset --h
+git push -4f
+git push -f4
+RM -rf x
+/bin/Rm -rf x
+Git reset --hard
+SUDO ls
 BLOCKED
 expect 2 $'ls\nrm -rf x'
 expect 2 $'rm \\\n  -rf x'
 expect 2 $'r\\\nm -rf x'
+expect 2 $'# x\\\nrm -rf y'
+expect 2 $'echo a\\\\\nrm -rf y'
 expect 2 $'git reset --ha\\\nrd'
 
 while IFS= read -r command; do expect 0 "$command"; done <<'ALLOWED'
@@ -76,6 +91,8 @@ rm x; ls -r
 git push origin main
 git push --force-with-lease
 git reset --soft HEAD~1
+git reset --help
+git push -4 origin main 2>&1
 git branch -d x
 git branch -d fix-f
 git branch -f x HEAD

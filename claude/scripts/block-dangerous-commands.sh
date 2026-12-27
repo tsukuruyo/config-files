@@ -17,19 +17,30 @@ if ! command=$(echo "$input" | jq -r '.tool_input.command // ""' 2>/dev/null); t
     exit 2
 fi
 
-# One command per line, since grep matches line by line: join continued lines, turn
-# r''m, "r"m and r\m into rm, drop the & and | of redirects, then split at ; & and |.
-command=${command//$'\\\n'/}
-normalized=$(printf '%s' "$command" | tr -d "'\"\\\\" | sed -E 's/[0-9]*>&[0-9-]+//g; s/&>/>/g; s/>[&|]/>/g' | tr ';&|' '\n')
+# macOS finds commands whatever their case, so RM is rm; options stay as written.
+lower=''
+for name in rm find xargs git sudo chmod dd mkfs shutdown reboot halt poweroff; do
+    lower+="s/(^|[^[:alnum:]_-])$name([^[:alnum:]_]|\$)/\\1$name\\2/gI;"
+done
+
+# One command per line, since grep matches line by line: turn r''m, "r"m and r\m into rm,
+# drop the & and | of redirects and put spaces around them, then split at ; & and |.
+# A backslash-newline joins two lines, but not in a comment or after another backslash,
+# so check the command both joined and apart.
+joined=${command//$'\\\n'/}
+apart=${command//$'\\\n'/ }
+normalized=$(printf '%s\n%s' "$joined" "$apart" | tr -d "'\"\\\\" |
+    sed -E 's/[0-9]*>&[0-9-]+//g; s/&>/>/g; s/>[&|]/>/g; s/[<>]+/ & /g; '"$lower" | tr ';&|' '\n')
 
 # git clean is allowed as a dry run (-n / --dry-run, also combined as in -ndf), which each
 # git clean needs for itself, so it is checked apart from the patterns below. Whatever can
-# turn a later -n into something else (-e, --exclude, --, --no-dry-run, #) voids that.
+# turn a later -n into something else (-e, --exclude, --, --no-dry-run, #, a redirect or
+# an expansion) voids that.
 git_clean='(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?clean[[:space:]](.*[[:space:]])?'
 forced_clean=$(echo "$normalized" | grep -E "${git_clean}(-[a-zA-Z]*f|--f)")
 if [ -n "$forced_clean" ] && {
     echo "$forced_clean" | grep -qvE "${git_clean}(-[dfiqxX]*n[dfinqxX]*|--dry-run)($|[^[:alnum:]_-])" ||
-        echo "$forced_clean" | grep -qE "${git_clean}(-[a-zA-Z]*e|--($|[[:space:]]|e|no)|#)"
+        echo "$forced_clean" | grep -qE "${git_clean}(-[a-zA-Z]*e|--($|[[:space:]]|e|no)|[#<>\$\`(])"
 }; then
     echo "BLOCKED [git clean 強制削除]: git clean -f / --force 系は禁止です。-n で dry-run してから人間に確認してください。" >&2
     exit 2
@@ -53,8 +64,8 @@ patterns=(
     '(^|[^[:alnum:]_])rm[[:space:]](.*[[:space:]])?(-[a-zA-Z]*[rR][a-zA-Z]*|--r)'
     '(^|[^[:alnum:]_])find[[:space:]].*-delete($|[^[:alnum:]_-])'
     '(^|[^[:alnum:]_])xargs[[:space:]].*rm[[:space:]]+(-[a-zA-Z]*[rR][a-zA-Z]*|--r)'
-    '(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?push[[:space:]](.*[[:space:]])?(--force([^-]|$)|-[a-zA-Z]*f[a-zA-Z]*($|[^[:alnum:]_-])|[+][^[:space:]])'
-    '(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?reset[[:space:]].*--ha'
+    '(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?push[[:space:]](.*[[:space:]])?(--force([^-]|$)|-[a-zA-Z0-9]*f[a-zA-Z0-9]*($|[^[:alnum:]_-])|[+][^[:space:]])'
+    '(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?reset[[:space:]](.*[[:space:]])?--h(a|($|[^[:alnum:]_-]))'
     '(^|[^[:alnum:]_])git[[:space:]](.*[[:space:]])?branch[[:space:]](.*[[:space:]])?(-[a-zA-Z]*D[a-zA-Z]*($|[^[:alnum:]_-])|-[a-zA-Z]*(d[a-zA-Z]*f|f[a-zA-Z]*d)|(-[a-zA-Z]*d[a-zA-Z]*|--d[a-z]*)[[:space:]](.*[[:space:]])?(-[a-zA-Z]*f[a-zA-Z]*|--forc[a-z]*)($|[^[:alnum:]_-])|(-[a-zA-Z]*f[a-zA-Z]*|--forc[a-z]*)[[:space:]](.*[[:space:]])?(-[a-zA-Z]*d[a-zA-Z]*|--d[a-z]*)($|[^[:alnum:]_-]))'
     '(^|[^[:alnum:]_])sudo([[:space:]]|$)'
     '(^|[^[:alnum:]_])chmod[[:space:]].*777'
