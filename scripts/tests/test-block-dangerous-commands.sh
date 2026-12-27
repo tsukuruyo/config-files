@@ -75,6 +75,12 @@ RM -rf x
 /bin/Rm -rf x
 Git reset --hard
 SUDO ls
+RM;RM -rf x
+git push --mirror origin
+git push origin --mi
+git -c clean.requireForce=false clean -dx
+git config Clean.RequireForce false; git clean -dx
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=clean.requireForce GIT_CONFIG_VALUE_0=false git clean -dx
 BLOCKED
 expect 2 $'ls\nrm -rf x'
 expect 2 $'rm \\\n  -rf x'
@@ -101,6 +107,8 @@ git clean -n
 git clean -fdn
 git clean -f -d -n x
 git clean -fd --dry-run
+git -c clean.requireForce=false clean -dn
+git commit -m 'Clean up --format'
 find . -name x
 ALLOWED
 
