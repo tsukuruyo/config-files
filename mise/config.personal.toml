@@ -18,8 +18,6 @@ dotnet = "11"
 "brew-cask:obsidian" = "latest"
 "brew-cask:unity-cli" = "latest"
 "brew-cask:unity-hub" = "latest"
-# Runs a .pkg installer, which may ask for an admin password
-"brew-cask:zoom" = "latest"
 
 # App Store
 "mas:1380563956" = "latest" # Dictionaries
