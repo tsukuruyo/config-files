@@ -299,7 +299,6 @@
       "Bash(orca agent show *)",
       "Bash(orca automations list *)",
       "Bash(orca automations trigger-options *)",
-      "Bash(orca bot *)",
       "Bash(orca linear label *)",
       "Bash(orca linear list-issues *)",
       "Bash(orca linear issue *)",
