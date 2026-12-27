@@ -8,7 +8,7 @@ macOSの開発環境のdotfiles・設定ファイルを一元管理するリポ�
 
 `mise bootstrap`（`mise/config.toml` の `[dotfiles]` など）によって、このリポジトリ内のファイルから `~/` 以下へシンボリックリンクが貼られている。そのため、このリポジトリ内のファイルを編集すれば `~/` 側にも自動的に反映される。
 
-ただし `~/.claude/settings.json` と `~/.codex/config.toml` はアプリが自分でも書き換えるので、リンクではなく、`mise bootstrap` が `claude/settings.json` と `codex/config.toml` に書いたキーだけをマージしている。共通の設定はリポジトリ側を編集し、`mise bootstrap` で反映する。`~/` 側にだけあるキー（その場で許可した権限、Orcaのhooks、Codexが書くパスなど）はそのMacのもので、リポジトリには入れない。
+ただし `~/.claude/settings.json` と `~/.codex/config.toml` はアプリが自分でも書き換えるので、リンクではなく、`mise bootstrap` が `claude/settings.json` と `codex/config.toml` に書いたキーだけをマージしている。共通の設定はリポジトリ側を編集し、`mise bootstrap` で反映する。`~/` 側にだけあるキー（Orcaのhooks、Codexが書くパスなど）はそのMacのもので、リポジトリには入れない。
 
 ## スクリプトの配置
 
