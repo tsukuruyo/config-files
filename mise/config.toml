@@ -36,6 +36,8 @@ adopt = true
 "brew-cask:keka" = "latest"
 "brew-cask:raycast" = "latest"
 # Runs a .pkg installer, which may ask for an admin password
+"brew-cask:google-drive" = "latest"
+# Runs a .pkg installer, which may ask for an admin password
 "brew-cask:google-japanese-ime" = "latest"
 
 # Font used by ghostty/config and vscode/settings.json. Not font-biz-udgothic: that cask clones all

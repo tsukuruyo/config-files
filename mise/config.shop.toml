@@ -14,7 +14,6 @@
 # Apps
 "brew-cask:chatgpt" = "latest"
 "brew-cask:claude" = "latest"
-"brew-cask:google-drive" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:tailscale-app" = "latest"

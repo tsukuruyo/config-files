@@ -142,7 +142,7 @@ done
 # Apps for every Mac, the shop one included: the shell, git, the terminal and a few apps.
 declared() { grep -qE "^\"$2\" = \"latest\"" "$repo/mise/$1" 2>/dev/null; }
 for pkg in brew:{fzf,gh,git,git-delta,mas,pam-reattach,ripgrep,sheldon,starship} \
-  brew-cask:{bitwarden,ghostty,google-chrome,google-japanese-ime,keka,raycast,font-udev-gothic-nf}; do
+  brew-cask:{bitwarden,ghostty,google-chrome,google-drive,google-japanese-ime,keka,raycast,font-udev-gothic-nf}; do
   declared config.toml "$pkg" || fail "mise/config.toml does not declare $pkg"
 done
 # The dev tools, for the personal and work Macs only.
@@ -181,7 +181,7 @@ for key in .gitconfig git/ignore .zshrc sheldon/plugins.toml starship.toml ghost
 done
 # Sequel Ace comes from its cask, not also from the App Store.
 grep -qF '"mas:1518036000"' "$repo"/mise/config*.toml && fail "Sequel Ace is declared from the App Store as well as its cask"
-for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,google-drive,jetbrains-toolbox} \
+for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,jetbrains-toolbox} \
   mas:{975937182,539883307,905953485,904280696,585829637,1278508951,310633997,1380563956}; do
   declared config.personal.toml "$pkg" || fail "mise/config.personal.toml does not declare $pkg"
 done
@@ -199,9 +199,7 @@ grep -qF '"brew-cask:ngrok"' "$repo/mise/config.personal.toml" && fail "ngrok is
 for pkg in brew-cask:{slack,microsoft-teams}; do
   declared config.work.toml "$pkg" || fail "mise/config.work.toml does not declare $pkg"
 done
-for cask in google-drive jetbrains-toolbox; do
-  grep -qF "\"brew-cask:$cask\"" "$repo/mise/config.toml" && fail "$cask is declared for every Mac"
-done
+grep -qF '"brew-cask:jetbrains-toolbox"' "$repo/mise/config.toml" && fail "jetbrains-toolbox is declared for every Mac"
 grep -q 'TODO' "$repo/mise/config.personal.toml" && fail "mise/config.personal.toml still has a TODO"
 # Every App Store id says which app it is.
 grep -E '^"mas:' "$repo"/mise/config*.toml | grep -v '" # ' && fail "an App Store id has no app name"
