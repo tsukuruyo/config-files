@@ -37,6 +37,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 
 - `make sync` を実行する。`git pull` してから `mise bootstrap` を実行し、宣言との差分だけが適用される
 - `codex/requirements.toml`・`claude/managed-settings.json`・`claude/scripts/block-dangerous-commands.sh` のどれかが変わったときは、`make sync` のあとに `make install-etc` を実行する。`/etc/codex` と `/Library/Application Support/ClaudeCode` に書き込むので、sudoのパスワードを聞かれる
+- `make upgrade` を実行すると、Homebrewのパッケージとmiseのツールを新しくし、使われなくなった依存パッケージ・古い版・ダウンロードのキャッシュを消す
 - `make plan` で、`mise bootstrap` が何を変えるかを実行前に確かめられる。`make status` で、それぞれの部分の状態を見られる
 - コミットする前に `make lint` を実行する。shellcheckでシェルスクリプトを検査し、gitleaksで作業ツリーに秘密がないかを探す
 
@@ -44,7 +45,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 
 | ファイル | 役割 |
 | --- | --- |
-| `Makefile` | このリポジトリのタスク（`bootstrap`・`plan`・`status`・`sync`・`lint`・`skills`）。新しいMacで最初から使えるタスクランナーはmakeだけなので、justfileではなくmakeにする。`brew:just` は、ほかのリポジトリで使うために入れている |
+| `Makefile` | このリポジトリのタスク（`bootstrap`・`plan`・`status`・`install-etc`・`sync`・`upgrade`・`skills`・`lint`）。新しいMacで最初から使えるタスクランナーはmakeだけなので、justfileではなくmakeにする。`brew:just` は、ほかのリポジトリで使うために入れている |
 | `scripts/bootstrap.sh` | Homebrew・mise・Orcaとsbx（開発Macだけ）を入れ、`mise/` を `~/.config/mise` にリンクする |
 | `scripts/install-skills.sh` | Claude CodeとCodexのskillsを、skills CLI（`pnpx skills add`）で入れ直す。`make skills` で実行する |
 | `mise/config.toml` | すべてのMacで共通の設定。店のMacにも入れるもの（シェル・git・Ghostty・VS Code・Claude CodeとCodex・goとpython・macOSの設定・Chromeなどのアプリ）だけ |
@@ -57,6 +58,8 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `.gitconfig` | `~/.gitconfig` にリンクする。Macごとの設定は `~/.gitconfig.local` と `~/.gitconfig.work` に書く。最後でincludeするので、共通の設定をMacごとに上書きできる。diffはdelta（`brew:git-delta`）で表示する |
 | `git/ignore` | gitのグローバルなignore。gitが既定で読む `~/.config/git/ignore` にリンクする |
 | `lazygit/config.yml` | `~/Library/Application Support/lazygit/config.yml` にリンクする。裏でのfetchはBitwardenの承認を毎回求めるので、`git.autoFetch` を止めている。diffはdeltaで表示する |
+| `.zshenv` | `~/.zshenv` にリンクする。すべてのzshが最初に読む。環境変数（`LANG`・`EDITOR` と、Homebrew・Unity・.NETなどの動作）を書く |
+| `.zprofile` | `~/.zprofile` にリンクする。ログインシェルだけが読む。`PATH`（Homebrew・OrbStack・Android SDK・.NETのツール）を書く |
 | `.zshrc` | `~/.zshrc` にリンクする。すべてのMacで共通。Macごとの設定は `~/.zshrc.local` に書く。最後に読み込むので、共通の設定を上書きできる。miseのactivateもここで行うので、`mise` はシェルからそのまま使える |
 | `sheldon/plugins.toml` | zshのプラグイン。`~/.config/sheldon/plugins.toml` にリンクする。シェルの中で動くので、それぞれをタグかコミットに固定し、更新するときは固定を書き換える |
 | `starship/starship.toml` | プロンプトの設定。`~/.config/starship.toml` にリンクする |
