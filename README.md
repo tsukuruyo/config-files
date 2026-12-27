@@ -7,7 +7,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 - Xcode Command Line Toolsを入れる（`xcode-select --install`）。初期状態のmacOSにはgitの実体がないため
 - `~/development/config-files`にHTTPSでcloneする（`git clone https://github.com/tsukuruyo/config-files.git ~/development/config-files`）。SSH鍵はBitwardenで管理しており、この時点ではBitwardenが無いためSSHではcloneできない
 - `make bootstrap PROFILE=personal`・`make bootstrap PROFILE=work`・`make bootstrap PROFILE=shop` のどれかを実行する。HomebrewとmiseとOrca・Docker Sandboxes（sbx）が入る。最後に表示されるコマンドを実行して、今のシェルにbrewのPATHを通す
-  - `shop` は店のMac用。`mise/config.toml`（シェル・git・Ghostty・Chromeなど）と `mise/config.shop.toml` だけが入り、開発用の `mise/config.dev.toml` とOrca・sbxは入らない。以下の手順のうち、Orca・`make skills`・Claude CodeとCodexに関するものは飛ばす
+  - `shop` は店のMac用。`mise/config.toml`（シェル・git・Ghostty・VS Code・Chromeなど）と `mise/config.shop.toml` だけが入り、開発用の `mise/config.dev.toml` とOrca・sbxは入らない。以下の手順のうち、Orca・`make skills`・Claude CodeとCodexに関するものは飛ばす
 - App StoreにApple Accountでサインインしておく。`mas:` の項目（Xcodeなど）は `mas` で入れるため、サインインが必要
 - `~/.local/bin/mise bootstrap` を実行する。`brew:mas` が入ると同じ実行の中で `mas:` の項目も入る。最後のfollow-upに `mas: ... skipped (mas not found)` と出るのは実行前の予定がそのまま表示されたもので、途中に `mise mas:` の行が出ていれば問題ない
 - caskもApp Storeもないアプリを手で入れる
@@ -47,8 +47,8 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `Makefile` | このリポジトリのタスク（`bootstrap`・`plan`・`status`・`sync`・`lint`・`skills`）。新しいMacで最初から使えるタスクランナーはmakeだけなので、justfileではなくmakeにする。`brew:just` は、ほかのリポジトリで使うために入れている |
 | `scripts/bootstrap.sh` | Homebrew・mise・Orcaとsbx（開発Macだけ）を入れ、`mise/` を `~/.config/mise` にリンクする |
 | `scripts/install-skills.sh` | Claude CodeとCodexのskillsを、skills CLI（`pnpx skills add`）で入れ直す。`make skills` で実行する |
-| `mise/config.toml` | すべてのMacで共通の設定。店のMacにも入れるもの（シェル・git・Ghostty・macOSの設定・Chromeなどのアプリ）だけ |
-| `mise/config.dev.toml` | 私物Macと仕事Macで共通の、開発用の設定（言語・OrbStack・VS Code・Claude CodeとCodexなど）。店のMacでは読まない |
+| `mise/config.toml` | すべてのMacで共通の設定。店のMacにも入れるもの（シェル・git・Ghostty・VS Code・Claude CodeとCodex・goとpython・macOSの設定・Chromeなどのアプリ）だけ |
+| `mise/config.dev.toml` | 私物Macと仕事Macで共通の設定（goとpython以外の言語・Xcode・Zoomなど）。店のMacでは読まない |
 | `mise/config.personal.toml` | 私物Macだけの設定 |
 | `mise/config.work.toml` | 仕事Macだけの設定。公開リポジトリなので社内ツールの名前などは書かない |
 | `mise/config.shop.toml` | 店のMacだけの設定 |
@@ -69,7 +69,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `claude/CLAUDE.md` | Claude Codeのグローバルな指示。`~/.claude/CLAUDE.md` にリンクする。`@~/.codex/AGENTS.md` で共通の指示を読み込み、Claude Codeだけのこと（AskUserQuestionの使い方）を足す |
 | `claude/statusline.sh` | Claude Codeのステータスライン。`~/.claude/statusline.sh` にリンクする。jqを使う |
 | `claude/keybindings.json` | Claude Codeのキーの割り当て。`~/.claude/keybindings.json` にリンクする |
-| `claude/settings.json` | Claude Codeの設定のうち、すべてのMacで共通のキーだけ。Claude CodeやOrcaが書き換えるので、`~/.claude/settings.json` はリンクにせず、mise bootstrapがこのキーだけをマージする。権限の `allow`（その場で許可したもの）とOrcaのhooksは、Macごとのファイルに残す。`ask` はauto modeでも必ず確認が出るので `git push` だけにし、ほかはauto modeの判定に任せる |
+| `claude/settings.json` | Claude Codeの設定のうち、すべてのMacで共通のキーだけ。Claude CodeやOrcaが書き換えるので、`~/.claude/settings.json` はリンクにせず、mise bootstrapがこのキーだけをマージする。権限の `allow` もすべてのMacで共通にする。Orcaのhooksは、Macごとのファイルに残す。`ask` はauto modeでも必ず確認が出るので `git push` だけにし、ほかはauto modeの判定に任せる |
 | `codex/AGENTS.md` | Claude CodeとCodexで共通のグローバルな指示。`~/.codex/AGENTS.md` にリンクする。特定のツールにしかない機能の話は書かない |
 | `codex/keybindings.json` | Codexのキーの割り当て。`~/.codex/keybindings.json` にリンクする |
 | `codex/config.toml` | Codexの設定のうち、手で選んだキーだけ（推論の強さ・承認の方針・コマンドに渡さない環境変数・読み取りを禁止する場所・`[desktop]`）。Codexがnotify・プラグイン・MCPサーバー（アプリの中のパス入り）を書くので、`~/.codex/config.toml` はリンクにせずマージする。読み取りの禁止は `claude/settings.json` の `Read` のdenyと同じ場所にする |
@@ -83,7 +83,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 - 指示は短く保つ。Claude Codeは200行を超えると守られにくくなるとしていて、Codexは合計32KiBまでしか読まない。必ず止めたいことは指示ではなく `permissions.deny` やhookに書く
 - Claude Codeの設定は `claude/` に置く。リポジトリ直下の `.claude/` は、このリポジトリ自体のプロジェクト設定として読まれてしまうため使わない
 - `~/.claude/settings.json` の共通のキーを変えたら `claude/settings.json` にも反映する。マージは `claude/settings.json` にあるキーだけを見るので、そこから消したキーは各Macのファイルに残る
-- 配列（`permissions.deny` や `permissions.ask` など）はマージせず、`claude/settings.json` の内容で丸ごと置き換わる
+- 配列（`permissions` の `allow`・`ask`・`deny` など）はマージせず、`claude/settings.json` の内容で丸ごと置き換わる。`~/.claude/settings.json` に入った `allow` のうち残したいものは、`claude/settings.json` に足す
 - `codex/config.toml` も同じくマージする。Codexの画面で `codex/config.toml` にあるキーを変えたら、`codex/config.toml` にも反映する。反映しないと、次のmise bootstrapでリポジトリの値に戻る
 - `claude/settings.json` の権限の `deny`・`allow` を変えたら、Codexの `codex/user.rules`（コマンド）と `codex/config.toml`（読み取りの禁止・環境変数）にも反映する
 - Orcaはアプリ本体だけを、`scripts/bootstrap.sh` がstablyaiのtapのcask（`brew install --cask stablyai/orca/orca`）で入れる。miseの宣言にしないのは、外部のtapのcaskをmiseが読むにはRuby 3以上が要り、新しいMacにはないため（brewは同梱のRubyを使う）。手で入れたOrcaがあれば何もしない。Orcaは自分で更新する。設定はアプリの中（IndexedDBなど）にあり、ファイルとしては管理できない。`~/.orca/agent-hooks/` やClaude Codeのhooksは、Orcaが自分で入れる
@@ -99,13 +99,13 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 
 - 入れ方は3つに分ける
   - Homebrewのformula・cask、App Storeのアプリ: `[bootstrap.packages]` に `brew:` / `brew-cask:` / `mas:` で書く。`mise bootstrap` がbrewの代わりに、Homebrewの場所（/opt/homebrew）へ入れる
-  - 言語の実行環境（node・python・rubyなど）: `[tools]` に書く（`mise/config.dev.toml`）。miseの場所に入る
+  - 言語の実行環境（node・python・rubyなど）: `[tools]` に書く。すべてのMacに入れるgoとpythonは `mise/config.toml`、ほかは `mise/config.dev.toml` などに書く。miseの場所に入る
   - miseで扱えないHomebrewのパッケージ: `scripts/bootstrap.sh` で `brew install` する。miseはHomebrewのAPIの情報をもとに自分で入れるので、APIに情報がない外部のtapのcask（Rubyの定義を評価するのにRuby 3以上が要る）は扱えない。今はOrcaとsbx。sbxはDockerのtapのcaskで、miseがその定義の `uninstall_preflight_steps` を評価できないため。brewは外部のtapから入れる前に `brew trust` で信頼させる
 - 新しく足すときは、まず `[bootstrap.packages]` に書いて `mise bootstrap --dry-run` で確かめ、miseで扱えなければ `scripts/bootstrap.sh` に回す。大きすぎて取得に失敗するcask（`font-biz-udgothic` や `font-google-sans-code` など、google/fontsを丸ごと取ってくるもの）は、別のものに替える。`brew info --cask --json=v2 <cask>` の `url` が `https://github.com/google/fonts.git` なら、それにあたる
 - .pkgで入るcask（`google-drive` など）は、インストール中に管理者のパスワードを聞かれることがある
 - kubectlは宣言しない。OrbStack（`brew-cask:orbstack`）が `/usr/local/bin/kubectl` に自分のものを置くので、それを使う（`.zshrc` の `kc` もこれを呼ぶ）
 - 新しいMacでも必ず入れたいものだけを書く。アドホックに `brew install` したものは書かなくてよい
-- 店のMacにも入れるものだけを `mise/config.toml` に書く。私物Macと仕事Macで使う開発用のものは `mise/config.dev.toml` に、1台のMacでしか使わないものは `mise/config.personal.toml`・`mise/config.work.toml`・`mise/config.shop.toml` に書く
+- 店のMacにも入れるものだけを `mise/config.toml` に書く。私物Macと仕事Macの両方で使うものは `mise/config.dev.toml` に、1台のMacでしか使わないものは `mise/config.personal.toml`・`mise/config.work.toml`・`mise/config.shop.toml` に書く。同じものを2つのファイルに書かない
 - `mise bootstrap packages status --missing` で、宣言した項目が揃っているか確認できる
 - `mise bootstrap packages prune --dry-run` で、宣言にないformulaを一覧できる。`--dry-run` を外すと実際に削除される
 - 宣言にないcaskとApp Storeのアプリはpruneでは検出できない。`brew list --cask` と `mas list` を目で見る

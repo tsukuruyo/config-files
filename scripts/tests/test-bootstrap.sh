@@ -139,46 +139,44 @@ for envs in dev,personal dev,work shop; do
   for env in ${envs//,/ }; do want+="config.$env.toml "; done
   [[ $files == "$want" ]] || fail "MISE_ENV=$envs loads '$files', want '$want'"
 done
-# Apps for every Mac, the shop one included: the shell, git, the terminal and a few apps.
+# For every Mac, the shop one included: the shell, git, the terminal, the editor and common apps.
 declared() { grep -qE "^\"$2\" = \"latest\"" "$repo/mise/$1" 2>/dev/null; }
 for pkg in brew:{fzf,gh,git,git-delta,mas,pam-reattach,ripgrep,sheldon,starship} \
-  brew-cask:{bitwarden,ghostty,google-chrome,google-japanese-ime,keka,raycast,font-udev-gothic-nf}; do
+  brew:{ghq,git-filter-repo,gitleaks,jq,just,lazygit,shellcheck} \
+  brew-cask:{bitwarden,ghostty,google-chrome,google-japanese-ime,keka,raycast,font-udev-gothic-nf} \
+  brew-cask:{claude,chatgpt,visual-studio-code,orbstack,tailscale-app,google-drive}; do
   declared config.toml "$pkg" || fail "mise/config.toml does not declare $pkg"
 done
-# The dev tools, for the personal and work Macs only.
-for pkg in brew:{ghq,git-filter-repo,git-lfs,gitleaks,jq,just,lazygit,shellcheck,sops} \
-  brew-cask:{claude,chatgpt,arc,visual-studio-code,orbstack} \
+# For the personal and work Macs only.
+for pkg in brew:{git-lfs,sops} \
   brew-cask:{notion,linear,pearcleaner,sequel-ace} \
-  brew-cask:{tailscale-app,ngrok,libreoffice,google-gemini} \
+  brew-cask:{ngrok,libreoffice,google-gemini,zoom} \
   mas:{497799835,937984704,1452453066,1532419400,457622435,1342896380}; do
   declared config.dev.toml "$pkg" || fail "mise/config.dev.toml does not declare $pkg"
   declared config.toml "$pkg" && fail "$pkg is declared for the shop Mac too"
 done
-# Languages are dev tools too: config.toml installs none on the shop Mac.
-grep -q '^\[tools\]' "$repo/mise/config.toml" && fail "mise/config.toml installs languages on every Mac"
-for tool in node python ruby pnpm; do
-  grep -q "^$tool = " "$repo/mise/config.dev.toml" || fail "mise/config.dev.toml does not install $tool"
+# Go and Python are for every Mac; the other languages are dev tools, which the shop Mac skips.
+for tool in go python; do
+  grep -q "^$tool = " "$repo/mise/config.toml" || fail "mise/config.toml does not install $tool on every Mac"
 done
+for tool in node ruby pnpm; do
+  grep -q "^$tool = " "$repo/mise/config.dev.toml" || fail "mise/config.dev.toml does not install $tool"
+  grep -q "^$tool = " "$repo/mise/config.toml" && fail "mise/config.toml installs $tool on every Mac"
+done
+# Each tool, package and link is written in one file only.
+twice=$(awk 'FNR == 1 || /^\[/ { listed = /^\[(tools|bootstrap\.packages|dotfiles)\]$/ }
+  listed && /^[^#[]/ { sub(/ = .*/, ""); print }' "$repo"/mise/config*.toml | sort | uniq -d)
+[[ -z $twice ]] || fail "more than one mise config lists: $twice"
 # LINE is for the personal Mac only, not the shop one.
 declared config.shop.toml mas:539883307 && fail "mise/config.shop.toml declares LINE"
-# Zoom is for the personal and work Macs, but it is no dev tool.
-for f in config.personal.toml config.work.toml; do
-  declared "$f" brew-cask:zoom || fail "mise/$f does not declare brew-cask:zoom"
-done
-for f in config.toml config.dev.toml config.shop.toml; do
-  declared "$f" brew-cask:zoom && fail "mise/$f declares brew-cask:zoom"
-done
-# Dotfiles for the dev tools go with them; the shell, git and the terminal are for every Mac.
-for key in .claude/ .codex/ Code/User/ .npmrc .yarnrc.yml pnpm/config.yaml lazygit/config.yml; do
-  grep -F -- "$key" "$repo/mise/config.toml" | grep -q '^"~' && fail "mise/config.toml links $key on the shop Mac too"
-  grep -F -- "$key" "$repo/mise/config.dev.toml" | grep -q '^"~' || fail "mise/config.dev.toml does not link $key"
-done
-for key in .gitconfig git/ignore .zshrc sheldon/plugins.toml starship.toml ghostty/config .vimrc; do
-  grep -F -- "$key" "$repo/mise/config.toml" | grep -q '^"~' || fail "mise/config.toml does not link $key for every Mac"
+# Every Mac links the same dotfiles.
+for key in .gitconfig git/ignore .zshrc sheldon/plugins.toml starship.toml ghostty/config .vimrc \
+  .claude/ .codex/ Code/User/ .npmrc .yarnrc.yml pnpm/config.yaml lazygit/config.yml; do
+  grep -q '^"~' <<<"$(grep -F -- "$key" "$repo/mise/config.toml")" || fail "mise/config.toml does not link $key for every Mac"
 done
 # Sequel Ace comes from its cask, not also from the App Store.
 grep -qF '"mas:1518036000"' "$repo"/mise/config*.toml && fail "Sequel Ace is declared from the App Store as well as its cask"
-for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,google-drive,jetbrains-toolbox} \
+for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,jetbrains-toolbox} \
   mas:{975937182,539883307,905953485,904280696,585829637,1278508951,310633997,1380563956}; do
   declared config.personal.toml "$pkg" || fail "mise/config.personal.toml does not declare $pkg"
 done
@@ -196,9 +194,7 @@ grep -qF '"brew-cask:ngrok"' "$repo/mise/config.personal.toml" && fail "ngrok is
 for pkg in brew-cask:{slack,microsoft-teams}; do
   declared config.work.toml "$pkg" || fail "mise/config.work.toml does not declare $pkg"
 done
-for cask in google-drive jetbrains-toolbox; do
-  grep -qF "\"brew-cask:$cask\"" "$repo/mise/config.toml" && fail "$cask is declared for every Mac"
-done
+grep -qF '"brew-cask:jetbrains-toolbox"' "$repo/mise/config.toml" && fail "jetbrains-toolbox is declared for every Mac"
 grep -q 'TODO' "$repo/mise/config.personal.toml" && fail "mise/config.personal.toml still has a TODO"
 # Every App Store id says which app it is.
 grep -E '^"mas:' "$repo"/mise/config*.toml | grep -v '" # ' && fail "an App Store id has no app name"
@@ -235,9 +231,9 @@ done
 [[ $(cfg bootstrap.macos.defaults.NSGlobalDomain | grep -c ' = ' || true) == 6 ]] ||
   fail "NSGlobalDomain sets keys other than the six chosen"
 [[ -z $(cfg 'bootstrap.macos.defaults."com.apple.screencapture"') ]] || fail "screenshot settings were not chosen"
-# Printed as a table, a float keeps its .0: macOS checks the type, and a single value would print 3.
+# Printed as a table, a float keeps its .0: macOS checks the type, and a single value would drop it.
 macos=$(cfg bootstrap.macos)
-grep -qx '"com.apple.trackpad.scaling" = 3.0' <<<"$macos" || fail "trackpad scaling is not the float 3.0"
+grep -qx '"com.apple.trackpad.scaling" = 2.5' <<<"$macos" || fail "trackpad scaling is not the float 2.5"
 # macOS stores the key repeat rates as floats, and turns even `defaults write -int` into one.
 # [bootstrap.macos.keyboard] writes integers, so it saw them differ and rewrote them every run.
 for rate in 'KeyRepeat = 2.0' 'InitialKeyRepeat = 15.0'; do
@@ -259,7 +255,7 @@ grep -q 'symbolichotkeys' <<<"$entries" && fail "keyboard shortcuts were not cho
 mkdir -p "$home/development"
 ln -s "$repo" "$home/development/config-files"
 # ~/.claude/settings.json as Claude Code and Orca leave it: a hook Orca added and a
-# rule approved with "always allow". The merge must keep both.
+# rule approved with "always allow". The merge keeps the hook and replaces the allow list.
 mkdir -p "$home/.claude"
 printf '%s\n' '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"orca-hook"}]}]},' \
   '"permissions":{"allow":["Bash(ls:*)"]}}' >"$home/.claude/settings.json"
@@ -295,19 +291,23 @@ grep -qE 'min-release-age` は ?pnpm ?が読む' "$repo/README.md" && fail "READ
 zsh -n "$repo/.zshrc" 2>/dev/null || fail ".zshrc has a zsh syntax error"
 grep -qE '/Users/|nyagasuki|\.zshrc_project|stree' "$repo/.zshrc" &&
   fail ".zshrc still holds something specific to one Mac"
-for sdk in google-cloud-sdk lmstudio unity/env DOTNET_CLI_TELEMETRY_OPTOUT; do
+for sdk in google-cloud-sdk lmstudio; do
   grep -qF "$sdk" "$repo/.zshrc" || fail ".zshrc lost the $sdk setting shared by every Mac"
+done
+# .zshenv is shared too, and also reaches the shells that skip .zshrc, such as a script's.
+for sdk in unity/env DOTNET_CLI_TELEMETRY_OPTOUT; do
+  grep -qF "$sdk" "$repo/.zshenv" || fail ".zshenv lost the $sdk setting shared by every Mac"
 done
 # The visual-studio-code cask puts code in Homebrew's bin, so the app bundle is not on PATH.
 grep -qF 'Visual Studio Code.app' "$repo/.zshrc" && fail ".zshrc adds VS Code's app bundle to PATH"
 # Tools installed by hand on some Macs only take effect where their directory exists:
 # a DOTNET_ROOT pointing at nothing misleads a .NET installed elsewhere.
 # mise sets DOTNET_ROOT for the .NET it installs, and would adopt one already in the environment.
-grep -v '^[[:space:]]*#' "$repo/.zshrc" | grep -qF 'DOTNET_ROOT' && fail ".zshrc sets DOTNET_ROOT, which mise manages"
+grep -qF 'DOTNET_ROOT' <<<"$(grep -v '^[[:space:]]*#' "$repo/.zshrc")" && fail ".zshrc sets DOTNET_ROOT, which mise manages"
 grep -qF 'if [[ -d "${HOME}/.lmstudio/bin" ]]; then' "$repo/.zshrc" ||
   fail ".zshrc adds LM Studio's bin to PATH without checking it exists"
-grep -qx 'export HOMEBREW_NO_INSTALL_UPGRADE=1' "$repo/.zshrc" ||
-  fail ".zshrc lets brew install upgrade what is already installed"
+grep -qx 'export HOMEBREW_NO_INSTALL_UPGRADE=1' "$repo/.zshenv" ||
+  fail ".zshenv lets brew install upgrade what is already installed"
 # Settings for one Mac go in ~/.zshrc.local, sourced last so they can override the shared ones.
 [[ $(grep -v '^[[:space:]]*#' "$repo/.zshrc" | grep -v '^[[:space:]]*$' | tail -3 | head -1) == *'.zshrc.local'* ]] ||
   fail ".zshrc does not source ~/.zshrc.local at the end"
@@ -351,24 +351,29 @@ python3 -I - "$live" "$repo/claude/settings.json" <<'PY' || fail "~/.claude/sett
 import json, sys
 live, shared = (json.load(open(p)) for p in sys.argv[1:])
 assert live["permissions"]["deny"] == shared["permissions"]["deny"], "shared deny missing"
-assert live["permissions"]["allow"] == ["Bash(ls:*)"], "approved rule lost"
+assert live["permissions"]["allow"] == shared["permissions"]["allow"], "shared allow missing"
 assert live["hooks"]["Stop"][0]["hooks"][0]["command"] == "orca-hook", "Orca hook lost"
 assert live["statusLine"] == shared["statusLine"], "statusLine missing"
 PY
 python3 -I - "$repo/claude/settings.json" <<'PY' || fail "claude/settings.json breaks a rule for what is shared"
 import json, sys
 s = json.load(open(sys.argv[1]))
-# Rules approved on the spot (allow) and hooks installed by Orca stay in that Mac's file.
-assert "allow" not in s["permissions"], "allow is per Mac"
+# Hooks installed by Orca stay in that Mac's file. allow is shared and replaces each Mac's
+# list wholesale on merge, so a rule worth keeping is added here.
+assert s["permissions"].get("allow"), "allow is not shared"
 # ask prompts even in auto mode, and prompts that are always approved stop being read. Only
 # pushing, which publishes commits, waits for a yes; auto mode judges the rest.
 # ask replaces each Mac's list wholesale on merge, so the key has to stay.
 assert s["permissions"].get("ask") == ["Bash(git push *)"], "ask holds something other than git push"
 assert s["permissions"].get("defaultMode") == "auto", "auto mode does not judge what ask leaves out"
 assert not any("git push" in r for r in s["permissions"]["deny"]), "git push is denied outright"
-# allow skips auto mode's check, and orca bot also adds tools and starts chats.
-assert "Bash(orca bot *)" not in s["permissions"].get("allow", []), "orca bot runs without auto mode's check"
+# allow skips auto mode's check, and these change things: orca bot also adds tools and
+# starts chats, and orca linear label and status edit the issue.
+writes = {"Bash(orca bot *)", "Bash(orca linear label *)", "Bash(orca linear status *)"}
+assert not writes & set(s["permissions"].get("allow", [])), "a command that changes things runs without auto mode's check"
 deny = s["permissions"]["deny"]
+# A ! rule only carves out of the rules listed before it.
+assert all(deny.index("Read(.env.*)") < deny.index(f"Read(!.env.{x})") for x in ("example", "sample")), "the .env.example exceptions do nothing"
 # Bash rules match each subcommand on its own and redirects go to file rules, so a rule
 # with a pipe or starting with > never matches; argument patterns are easy to sidestep.
 assert not [r for r in deny if "|" in r or r.startswith("Bash(>")], "a deny rule can never match"
@@ -381,8 +386,6 @@ assert "Edit(//etc/**)" in deny, "/etc is not protected from edits"
 # Bypass mode is disabled, so skipping its warning means nothing.
 assert "skipDangerousModePermissionPrompt" not in s, "skipDangerousModePermissionPrompt is set"
 assert s["permissions"].get("disableBypassPermissionsMode") == "disable"
-assert s["enabledPlugins"].get("ui-ux-pro-max@ui-ux-pro-max-skill") is False, "ui-ux-pro-max is not recorded as off"
-assert "ui-ux-pro-max-skill" in s["extraKnownMarketplaces"], "ui-ux-pro-max's marketplace is missing"
 assert "orca" not in json.dumps(s.get("hooks", {})).lower(), "Orca installs its own hooks"
 PY
 python3 -I - "$repo/claude/settings.json" <<'PY' || fail "claude/settings.json lacks \$schema or keeps transcripts only 30 days"
@@ -396,7 +399,7 @@ python3 -I - "$repo/claude/settings.json" <<'PY' || fail "claude/settings.json h
 import json, sys
 s = json.load(open(sys.argv[1]))
 # Top-level copies of these are not settings, so the restrictions would silently not apply.
-assert not {"disableBypassPermissionsMode", "dangerouslyDisableSandbox", "voiceEnabled"} & set(s), "misplaced or legacy key"
+assert not {"disableBypassPermissionsMode", "dangerouslyDisableSandbox", "voiceEnabled", "skipAutoPermissionPrompt"} & set(s), "misplaced or legacy key"
 assert s["permissions"].get("disableBypassPermissionsMode") == "disable", "bypass mode allowed"
 assert s["sandbox"].get("allowUnsandboxedCommands") is False, "commands can leave the sandbox"
 assert s.get("tui") == "fullscreen" and "CLAUDE_CODE_NO_FLICKER" not in s.get("env", {}), "use tui, not the env var"
@@ -421,7 +424,7 @@ grep -q 'アサーションを弱め' "$repo/codex/AGENTS.md" || fail "codex/AGE
 # The note for people reading claude/CLAUDE.md is an HTML comment, which Claude Code strips.
 grep -q '^共通の指示は' "$repo/claude/CLAUDE.md" && fail "claude/CLAUDE.md loads its maintainer note as an instruction"
 [[ -x $repo/claude/statusline.sh ]] || fail "claude/statusline.sh is not executable"
-grep -qF '"brew:jq"' "$repo/mise/config.dev.toml" || fail "statusline.sh needs jq, which nothing installs"
+grep -qF '"brew:jq"' "$repo/mise/config.toml" || fail "statusline.sh needs jq, which nothing installs"
 
 # Codex rewrites config.toml too (paths, MCP servers): only [desktop] is shared.
 live=$home/.codex/config.toml
@@ -534,12 +537,14 @@ others=$(home_git -C "$work" config --get-urlmatch credential.helper https://exa
 # ~/.ssh/config is not managed here; README.md has it include ssh/config first.
 printf 'Include %s\n' "$repo/ssh/config" >"$work/ssh_config"
 # Keys come only from the Bitwarden agent: no key files, for any host.
-grep -qiE '^[[:space:]]*(IdentityFile|IdentitiesOnly)' "$repo/ssh/config" &&
+grep -qiE '^[[:space:]]*IdentityFile' "$repo/ssh/config" &&
   fail "ssh/config names key files instead of leaving keys to the agent"
 for host in github.com bitbucket.org gitlab.com example.com; do
   resolved=$(ssh -T -F "$work/ssh_config" -G "$host")
   grep -qx 'identityagent .*/\.bitwarden-ssh-agent\.sock' <<<"$resolved" ||
     fail "ssh $host does not use the Bitwarden agent"
+  # The agent holds many keys: offer only those ~/.ssh/config names for the host.
+  grep -qx 'identitiesonly yes' <<<"$resolved" || fail "ssh $host offers every key in the agent"
   # Reusing one connection means one Bitwarden approval per host, not per git command.
   grep -qx 'controlmaster auto' <<<"$resolved" || fail "ssh $host does not reuse connections"
   grep -qx 'controlpath .*/\.ssh/cm-.*' <<<"$resolved" || fail "ssh $host has no ControlPath under ~/.ssh"
@@ -552,15 +557,15 @@ done
 # This repository's tasks are make's: make is on a new Mac from the start, while just
 # (installed for other repositories) only arrives with mise bootstrap.
 [[ ! -e $repo/justfile ]] || fail "justfile exists; this repository's tasks belong in the Makefile"
-[[ $(sed -n 's/^\([a-z][a-z-]*\):.*/\1/p' "$repo/Makefile" | sort | tr '\n' ' ') == "bootstrap lint plan skills status sync " ]] ||
-  fail "Makefile does not have exactly bootstrap, lint, plan, skills, status and sync"
-grep -qx '\.PHONY: bootstrap lint plan skills status sync' "$repo/Makefile" || fail "Makefile targets are not all .PHONY"
-grep -qF '"brew:shellcheck"' "$repo/mise/config.dev.toml" || fail "make lint needs shellcheck, which nothing installs"
+[[ $(sed -n 's/^\([a-z][a-z-]*\):.*/\1/p' "$repo/Makefile" | sort | tr '\n' ' ') == "bootstrap install-etc lint plan skills status sync upgrade " ]] ||
+  fail "Makefile does not have exactly bootstrap, install-etc, lint, plan, skills, status, sync and upgrade"
+grep -qx '\.PHONY: bootstrap install-etc lint plan skills status sync upgrade' "$repo/Makefile" || fail "Makefile targets are not all .PHONY"
+grep -qF '"brew:shellcheck"' "$repo/mise/config.toml" || fail "make lint needs shellcheck, which nothing installs"
 # What each target would run, without running it.
 dry() { make -s -C "$repo" -n "$1" 2>/dev/null || true; }
 [[ $(dry plan) == 'mise bootstrap --dry-run' ]] || fail "make plan does not dry-run mise bootstrap"
 [[ $(dry status) == 'mise bootstrap status' ]] || fail "make status does not show mise bootstrap status"
-[[ $(dry sync) == $'git pull\nmise bootstrap' ]] || fail "make sync does not pull and then bootstrap"
+[[ $(dry sync) == $'git pull\nmise bootstrap --verbose' ]] || fail "make sync does not pull and then bootstrap"
 [[ $(dry skills) == scripts/install-skills.sh ]] || fail "make skills does not run scripts/install-skills.sh"
 lint=$(dry lint)
 for script in scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh claude/statusline.sh; do
@@ -604,7 +609,7 @@ grep -q '^## 言語' "$repo/AGENTS.md" || fail "AGENTS.md does not say which lan
 # The global instructions now defer to each repository, so make is no exception to them.
 grep -q '例外' "$repo/AGENTS.md" && fail "AGENTS.md still calls the Makefile an exception to the global instructions"
 # A comment above a group of packages describes every line under it.
-sed -n '/^# These run a .pkg installer/,/^$/p' "$repo/mise/config.toml" | grep -q libreoffice &&
+grep -q libreoffice <<<"$(sed -n '/^# These run a .pkg installer/,/^$/p' "$repo/mise/config.toml")" &&
   fail "libreoffice sits under the .pkg installer comment"
 
 # GitHub renders text between two ~ as strikethrough, so a path under ~ is a code span.

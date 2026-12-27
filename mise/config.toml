@@ -1,6 +1,6 @@
-# Shared by every Mac, the shop one included: the shell, git, the terminal, a few apps and the
-# macOS settings. What only the dev Macs (personal and work) need goes in config.dev.toml, and
-# what only one Mac needs in config.<env>.toml.
+# Shared by every Mac, the shop one included: the shell, git, the terminal, the editor, Claude Code
+# and Codex, Go, Python, common apps and the macOS settings. What only the dev Macs (personal and
+# work) need goes in config.dev.toml, and what only one Mac needs in config.<env>.toml.
 
 # The version these files were tested with: dotfile merges are recent.
 min_version = "2026.10.24"
@@ -18,25 +18,41 @@ adopt = true
 "brew:fzf" = "latest"
 # .gitconfig takes GitHub's HTTPS credentials from it
 "brew:gh" = "latest"
+"brew:ghq" = "latest"
 # Newer than the git in the Xcode Command Line Tools
 "brew:git" = "latest"
-# .gitconfig (and lazygit, on the dev Macs) shows diffs through it
+# .gitconfig and lazygit show diffs through it
 "brew:git-delta" = "latest"
+"brew:git-filter-repo" = "latest"
+"brew:gitleaks" = "latest"
+# claude/statusline.sh reads Claude Code's status JSON with it
+"brew:jq" = "latest"
+"brew:just" = "latest"
+"brew:lazygit" = "latest"
 # Touch ID for sudo also inside terminals Orca runs (README.md has the one-time setup)
 "brew:pam-reattach" = "latest"
 "brew:ripgrep" = "latest"
 "brew:sheldon" = "latest"
+"brew:shellcheck" = "latest"
 "brew:starship" = "latest"
 
 # Apps
 # SSH agent that ssh/config sends every host to
 "brew-cask:bitwarden" = "latest"
+"brew-cask:chatgpt" = "latest"
+"brew-cask:claude" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:keka" = "latest"
+"brew-cask:orbstack" = "latest"
 "brew-cask:raycast" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+# Runs a .pkg installer, which may ask for an admin password
+"brew-cask:google-drive" = "latest"
 # Runs a .pkg installer, which may ask for an admin password
 "brew-cask:google-japanese-ime" = "latest"
+# Runs a .pkg installer, which may ask for an admin password
+"brew-cask:tailscale-app" = "latest"
 
 # Font used by ghostty/config and vscode/settings.json. Not font-biz-udgothic: that cask clones all
 # of google/fonts (several GB) and fails partway.
@@ -55,7 +71,25 @@ adopt = true
 "~/.config/starship.toml" = { source = "~/development/config-files/starship/starship.toml" }
 "~/.config/ghostty/config" = { source = "~/development/config-files/ghostty/config" }
 "~/.vimrc" = { source = "~/development/config-files/.vimrc" }
+"~/Library/Application Support/lazygit/config.yml" = { source = "~/development/config-files/lazygit/config.yml" }
+# The same 7-day release age as minimum_release_age in [settings], for npm/pnpm and yarn
+"~/.npmrc" = { source = "~/development/config-files/.npmrc" }
+"~/.yarnrc.yml" = { source = "~/development/config-files/.yarnrc.yml" }
+"~/Library/Preferences/pnpm/config.yaml" = { source = "~/development/config-files/pnpm/config.yaml" }
+"~/Library/Application Support/Code/User/settings.json" = { source = "~/development/config-files/vscode/settings.json" }
+"~/Library/Application Support/Code/User/keybindings.json" = { source = "~/development/config-files/vscode/keybindings.json" }
+"~/.claude/CLAUDE.md" = { source = "~/development/config-files/claude/CLAUDE.md" }
+"~/.claude/statusline.sh" = { source = "~/development/config-files/claude/statusline.sh" }
+"~/.claude/keybindings.json" = { source = "~/development/config-files/claude/keybindings.json" }
+# Claude Code and Orca rewrite settings.json: merge in the shared keys, keep the rest
+"~/.claude/settings.json/shared" = { source = "~/development/config-files/claude/settings.json", merge = true }
+"~/.codex/AGENTS.md" = { source = "~/development/config-files/codex/AGENTS.md" }
+"~/.codex/keybindings.json" = { source = "~/development/config-files/codex/keybindings.json" }
+"~/.codex/rules/user.rules" = { source = "~/development/config-files/codex/user.rules" }
+# Codex writes paths and MCP servers into config.toml: merge in the shared keys only
+"~/.codex/config.toml/shared" = { source = "~/development/config-files/codex/config.toml", merge = true }
 
+# The other languages are in config.dev.toml and config.<env>.toml
 [tools]
 go = "1.27"
 python = "3.15"
