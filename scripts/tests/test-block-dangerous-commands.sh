@@ -133,7 +133,18 @@ jq -e 'any(.hooks.PreToolUse[]?; .matcher == "Bash" and
 jq -e '.hooks | has("PreToolUse") | not' "$(dirname "$hook")/../settings.json" >/dev/null ||
   { echo "FAIL: claude/settings.json has PreToolUse, which drops Orca's hook"; failures=$((failures + 1)); }
 
-# The hook runs from a copy owned by root, which Claude Code cannot edit.
+# Codex runs the same copy. features.hooks is set here so that ~/.codex/config.toml cannot turn hooks off.
+python3 -I - "$(dirname "$hook")/../../codex/requirements.toml" <<'PY' ||
+import sys, tomllib
+r = tomllib.load(open(sys.argv[1], "rb"))
+command = '"/Library/Application Support/ClaudeCode/scripts/block-dangerous-commands.sh"'
+assert r.get("features", {}).get("hooks") is True, "features.hooks is not set"
+assert any(g.get("matcher") == "^Bash$" and {"type": "command", "command": command} in g["hooks"]
+           for g in r.get("hooks", {}).get("PreToolUse", [])), "the hook is not registered"
+PY
+  { echo "FAIL: codex/requirements.toml does not register the hook"; failures=$((failures + 1)); }
+
+# The hook runs from a copy owned by root, which Claude Code and Codex cannot edit.
 make -s -C "$(dirname "$hook")/../.." -n install-etc |
   grep -xF 'sudo install -m 755 -o root -g wheel claude/scripts/block-dangerous-commands.sh "/Library/Application Support/ClaudeCode/scripts/block-dangerous-commands.sh"' >/dev/null ||
   { echo "FAIL: make install-etc does not install the hook as root"; failures=$((failures + 1)); }
