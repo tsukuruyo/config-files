@@ -139,17 +139,18 @@ for envs in dev,personal dev,work shop; do
   for env in ${envs//,/ }; do want+="config.$env.toml "; done
   [[ $files == "$want" ]] || fail "MISE_ENV=$envs loads '$files', want '$want'"
 done
-# Apps for every Mac, the shop one included: the shell, git, the terminal and a few apps.
+# For every Mac, the shop one included: the shell, git, the terminal, the editor and common apps.
 declared() { grep -qE "^\"$2\" = \"latest\"" "$repo/mise/$1" 2>/dev/null; }
 for pkg in brew:{fzf,gh,git,git-delta,mas,pam-reattach,ripgrep,sheldon,starship} \
-  brew-cask:{bitwarden,ghostty,google-chrome,google-japanese-ime,keka,raycast,font-udev-gothic-nf}; do
+  brew:{ghq,git-filter-repo,gitleaks,jq,just,lazygit,shellcheck} \
+  brew-cask:{bitwarden,ghostty,google-chrome,google-japanese-ime,keka,raycast,font-udev-gothic-nf} \
+  brew-cask:{claude,chatgpt,visual-studio-code,orbstack,tailscale-app,google-drive}; do
   declared config.toml "$pkg" || fail "mise/config.toml does not declare $pkg"
 done
-# The dev tools, for the personal and work Macs only.
-for pkg in brew:{ghq,git-filter-repo,git-lfs,gitleaks,jq,just,lazygit,shellcheck,sops} \
-  brew-cask:{claude,chatgpt,visual-studio-code,orbstack} \
+# For the personal and work Macs only.
+for pkg in brew:{git-lfs,sops} \
   brew-cask:{notion,linear,pearcleaner,sequel-ace} \
-  brew-cask:{tailscale-app,ngrok,libreoffice,google-gemini} \
+  brew-cask:{ngrok,libreoffice,google-gemini,zoom} \
   mas:{497799835,937984704,1452453066,1532419400,457622435,1342896380}; do
   declared config.dev.toml "$pkg" || fail "mise/config.dev.toml does not declare $pkg"
   declared config.toml "$pkg" && fail "$pkg is declared for the shop Mac too"
@@ -162,26 +163,20 @@ for tool in node ruby pnpm; do
   grep -q "^$tool = " "$repo/mise/config.dev.toml" || fail "mise/config.dev.toml does not install $tool"
   grep -q "^$tool = " "$repo/mise/config.toml" && fail "mise/config.toml installs $tool on every Mac"
 done
+# Each tool, package and link is written in one file only.
+twice=$(awk 'FNR == 1 || /^\[/ { listed = /^\[(tools|bootstrap\.packages|dotfiles)\]$/ }
+  listed && /^[^#[]/ { sub(/ = .*/, ""); print }' "$repo"/mise/config*.toml | sort | uniq -d)
+[[ -z $twice ]] || fail "more than one mise config lists: $twice"
 # LINE is for the personal Mac only, not the shop one.
 declared config.shop.toml mas:539883307 && fail "mise/config.shop.toml declares LINE"
-# Zoom is for the personal and work Macs, but it is no dev tool.
-for f in config.personal.toml config.work.toml; do
-  declared "$f" brew-cask:zoom || fail "mise/$f does not declare brew-cask:zoom"
-done
-for f in config.toml config.dev.toml config.shop.toml; do
-  declared "$f" brew-cask:zoom && fail "mise/$f declares brew-cask:zoom"
-done
-# Dotfiles for the dev tools go with them; the shell, git and the terminal are for every Mac.
-for key in .claude/ .codex/ Code/User/ .npmrc .yarnrc.yml pnpm/config.yaml lazygit/config.yml; do
-  grep -q '^"~' <<<"$(grep -F -- "$key" "$repo/mise/config.toml")" && fail "mise/config.toml links $key on the shop Mac too"
-  grep -q '^"~' <<<"$(grep -F -- "$key" "$repo/mise/config.dev.toml")" || fail "mise/config.dev.toml does not link $key"
-done
-for key in .gitconfig git/ignore .zshrc sheldon/plugins.toml starship.toml ghostty/config .vimrc; do
+# Every Mac links the same dotfiles.
+for key in .gitconfig git/ignore .zshrc sheldon/plugins.toml starship.toml ghostty/config .vimrc \
+  .claude/ .codex/ Code/User/ .npmrc .yarnrc.yml pnpm/config.yaml lazygit/config.yml; do
   grep -q '^"~' <<<"$(grep -F -- "$key" "$repo/mise/config.toml")" || fail "mise/config.toml does not link $key for every Mac"
 done
 # Sequel Ace comes from its cask, not also from the App Store.
 grep -qF '"mas:1518036000"' "$repo"/mise/config*.toml && fail "Sequel Ace is declared from the App Store as well as its cask"
-for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,google-drive,jetbrains-toolbox} \
+for pkg in brew-cask:{obsidian,lm-studio,comfy,unity-hub,godot,epic-games,adobe-creative-cloud,jetbrains-toolbox} \
   mas:{975937182,539883307,905953485,904280696,585829637,1278508951,310633997,1380563956}; do
   declared config.personal.toml "$pkg" || fail "mise/config.personal.toml does not declare $pkg"
 done
@@ -199,9 +194,7 @@ grep -qF '"brew-cask:ngrok"' "$repo/mise/config.personal.toml" && fail "ngrok is
 for pkg in brew-cask:{slack,microsoft-teams}; do
   declared config.work.toml "$pkg" || fail "mise/config.work.toml does not declare $pkg"
 done
-for cask in google-drive jetbrains-toolbox; do
-  grep -qF "\"brew-cask:$cask\"" "$repo/mise/config.toml" && fail "$cask is declared for every Mac"
-done
+grep -qF '"brew-cask:jetbrains-toolbox"' "$repo/mise/config.toml" && fail "jetbrains-toolbox is declared for every Mac"
 grep -q 'TODO' "$repo/mise/config.personal.toml" && fail "mise/config.personal.toml still has a TODO"
 # Every App Store id says which app it is.
 grep -E '^"mas:' "$repo"/mise/config*.toml | grep -v '" # ' && fail "an App Store id has no app name"
@@ -433,7 +426,7 @@ grep -q '^共通の指示は' "$repo/claude/CLAUDE.md" && fail "claude/CLAUDE.md
 for script in statusline.sh block-dangerous-commands.sh; do
   [[ -x $repo/claude/scripts/$script ]] || fail "claude/scripts/$script is not executable"
 done
-grep -qF '"brew:jq"' "$repo/mise/config.dev.toml" || fail "statusline.sh needs jq, which nothing installs"
+grep -qF '"brew:jq"' "$repo/mise/config.toml" || fail "statusline.sh needs jq, which nothing installs"
 
 # Codex rewrites config.toml too (paths, MCP servers): only [desktop] is shared.
 live=$home/.codex/config.toml
@@ -569,7 +562,7 @@ done
 [[ $(sed -n 's/^\([a-z][a-z-]*\):.*/\1/p' "$repo/Makefile" | sort | tr '\n' ' ') == "bootstrap install-etc lint plan skills status sync upgrade " ]] ||
   fail "Makefile does not have exactly bootstrap, install-etc, lint, plan, skills, status, sync and upgrade"
 grep -qx '\.PHONY: bootstrap install-etc lint plan skills status sync upgrade' "$repo/Makefile" || fail "Makefile targets are not all .PHONY"
-grep -qF '"brew:shellcheck"' "$repo/mise/config.dev.toml" || fail "make lint needs shellcheck, which nothing installs"
+grep -qF '"brew:shellcheck"' "$repo/mise/config.toml" || fail "make lint needs shellcheck, which nothing installs"
 # What each target would run, without running it.
 dry() { make -s -C "$repo" -n "$1" 2>/dev/null || true; }
 [[ $(dry plan) == 'mise bootstrap --dry-run' ]] || fail "make plan does not dry-run mise bootstrap"
