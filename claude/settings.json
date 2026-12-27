@@ -13,7 +13,7 @@
   "enableAllProjectMcpServers": false,
   "statusLine": {
     "type": "command",
-    "command": "~/.claude/statusline.sh",
+    "command": "~/.claude/scripts/statusline.sh",
     "padding": 2
   },
   "enabledPlugins": {
@@ -107,6 +107,7 @@
       "gh release edit *",
       "gh release new *",
       "gh release upload *",
+      "gh release view *",
       "gh run list *",
       "gh run view *",
       "gh run watch *",
@@ -285,6 +286,7 @@
       "Bash(gh pr list *)",
       "Bash(gh pr status *)",
       "Bash(gh pr view *)",
+      "Bash(gh release view *)",
       "Bash(gh repo view *)",
       "Bash(gh run list *)",
       "Bash(gh run view *)",
@@ -376,7 +378,7 @@
       "Edit(//etc/**)",
       "Edit(~/.bashrc)",
       "Edit(~/.claude/settings.json)",
-      "Edit(~/.claude/statusline.sh)",
+      "Edit(~/.claude/scripts/statusline.sh)",
       "Edit(~/.zprofile)",
       "Edit(~/.zshenv)",
       "Edit(~/.zshrc)",

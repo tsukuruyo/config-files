@@ -22,6 +22,7 @@ install-etc:
 	sudo install -m 644 -o root -g wheel codex/requirements.toml /etc/codex/requirements.toml
 	# ClaudeCode
 	sudo mkdir -p "/Library/Application Support/ClaudeCode"
+	sudo install -m 755 -o root -g wheel claude/scripts/block-dangerous-commands.sh "/Library/Application Support/ClaudeCode/block-dangerous-commands.sh"
 	sudo install -m 644 -o root -g admin claude/managed-settings.json "/Library/Application Support/ClaudeCode/managed-settings.json"
 
 # Pull the latest config and apply it
@@ -43,5 +44,5 @@ skills:
 
 # Check the shell scripts and look for secrets in the working tree
 lint:
-	shellcheck scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh claude/statusline.sh
+	shellcheck scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh scripts/tests/test-block-dangerous-commands.sh claude/scripts/block-dangerous-commands.sh claude/scripts/statusline.sh
 	gitleaks dir --no-banner .

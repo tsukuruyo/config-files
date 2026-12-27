@@ -268,7 +268,7 @@ for pair in .gitconfig:.gitconfig .config/git/ignore:git/ignore \
   .zshrc:.zshrc .config/sheldon/plugins.toml:sheldon/plugins.toml \
   .config/starship.toml:starship/starship.toml \
   .config/ghostty/config:ghostty/config .vimrc:.vimrc \
-  .claude/CLAUDE.md:claude/CLAUDE.md .claude/statusline.sh:claude/statusline.sh \
+  .claude/CLAUDE.md:claude/CLAUDE.md .claude/scripts/statusline.sh:claude/scripts/statusline.sh \
   .claude/keybindings.json:claude/keybindings.json \
   .npmrc:.npmrc .yarnrc.yml:.yarnrc.yml Library/Preferences/pnpm/config.yaml:pnpm/config.yaml \
   .codex/AGENTS.md:codex/AGENTS.md .codex/keybindings.json:codex/keybindings.json; do
@@ -423,7 +423,9 @@ grep -q '実行したコマンドと結果' "$repo/codex/AGENTS.md" || fail "cod
 grep -q 'アサーションを弱め' "$repo/codex/AGENTS.md" || fail "codex/AGENTS.md does not forbid weakening tests"
 # The note for people reading claude/CLAUDE.md is an HTML comment, which Claude Code strips.
 grep -q '^共通の指示は' "$repo/claude/CLAUDE.md" && fail "claude/CLAUDE.md loads its maintainer note as an instruction"
-[[ -x $repo/claude/statusline.sh ]] || fail "claude/statusline.sh is not executable"
+for script in statusline.sh block-dangerous-commands.sh; do
+  [[ -x $repo/claude/scripts/$script ]] || fail "claude/scripts/$script is not executable"
+done
 grep -qF '"brew:jq"' "$repo/mise/config.toml" || fail "statusline.sh needs jq, which nothing installs"
 
 # Codex rewrites config.toml too (paths, MCP servers): only [desktop] is shared.
@@ -568,7 +570,9 @@ dry() { make -s -C "$repo" -n "$1" 2>/dev/null || true; }
 [[ $(dry sync) == $'git pull\nmise bootstrap --verbose' ]] || fail "make sync does not pull and then bootstrap"
 [[ $(dry skills) == scripts/install-skills.sh ]] || fail "make skills does not run scripts/install-skills.sh"
 lint=$(dry lint)
-for script in scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh claude/statusline.sh; do
+for script in scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh \
+  scripts/tests/test-block-dangerous-commands.sh \
+  claude/scripts/block-dangerous-commands.sh claude/scripts/statusline.sh; do
   grep -q "^shellcheck .*$script" <<<"$lint" || fail "make lint does not shellcheck $script"
 done
 grep -q '^gitleaks ' <<<"$lint" || fail "make lint does not look for secrets"
