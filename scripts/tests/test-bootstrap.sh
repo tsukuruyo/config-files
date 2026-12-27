@@ -374,8 +374,10 @@ assert s["permissions"].get("allow"), "allow is not shared"
 assert s["permissions"].get("ask") == ["Bash(git push *)"], "ask holds something other than git push"
 assert s["permissions"].get("defaultMode") == "auto", "auto mode does not judge what ask leaves out"
 assert not any("git push" in r for r in s["permissions"]["deny"]), "git push is denied outright"
-# allow skips auto mode's check, and orca bot also adds tools and starts chats.
-assert "Bash(orca bot *)" not in s["permissions"].get("allow", []), "orca bot runs without auto mode's check"
+# allow skips auto mode's check, and these change things: orca bot also adds tools and
+# starts chats, and orca linear label and status edit the issue.
+writes = {"Bash(orca bot *)", "Bash(orca linear label *)", "Bash(orca linear status *)"}
+assert not writes & set(s["permissions"].get("allow", [])), "a command that changes things runs without auto mode's check"
 deny = s["permissions"]["deny"]
 # Bash rules match each subcommand on its own and redirects go to file rules, so a rule
 # with a pipe or starting with > never matches; argument patterns are easy to sidestep.
