@@ -67,7 +67,8 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `.yarnrc.yml` | yarnの設定。`~/.yarnrc.yml` にリンクする。`npmMinimalAgeGate` でmiseと同じ7日 |
 | `vscode/settings.json` / `vscode/keybindings.json` | VS Codeの設定。`~/Library/Application Support/Code/User/` にリンクする。Settings Syncは使わない。エディタのフォントはcaskで入れる |
 | `claude/CLAUDE.md` | Claude Codeのグローバルな指示。`~/.claude/CLAUDE.md` にリンクする。`@~/.codex/AGENTS.md` で共通の指示を読み込み、Claude Codeだけのこと（AskUserQuestionの使い方）を足す |
-| `claude/statusline.sh` | Claude Codeのステータスライン。`~/.claude/statusline.sh` にリンクする。jqを使う |
+| `claude/scripts/statusline.sh` | Claude Codeのステータスライン。`~/.claude/scripts/statusline.sh` にリンクする。jqを使う |
+| `claude/scripts/block-dangerous-commands.sh` | Claude CodeがBashで実行する前に、`rm -rf` や `git push --force` などの危険なコマンドを止めるhook。`claude/settings.json` に登録するとマージでOrcaの `PreToolUse` のhookが消えるので、`claude/managed-settings.json` に登録し、`make install-etc` で反映する。`~/.claude/scripts/block-dangerous-commands.sh` にリンクする。jqを使う。変えたら `scripts/tests/test-block-dangerous-commands.sh` で確かめる |
 | `claude/keybindings.json` | Claude Codeのキーの割り当て。`~/.claude/keybindings.json` にリンクする |
 | `claude/settings.json` | Claude Codeの設定のうち、すべてのMacで共通のキーだけ。Claude CodeやOrcaが書き換えるので、`~/.claude/settings.json` はリンクにせず、mise bootstrapがこのキーだけをマージする。権限の `allow`（その場で許可したもの）とOrcaのhooksは、Macごとのファイルに残す。`git push` は `ask` に入れ、Claude Codeが実行するたびに確認する |
 | `codex/AGENTS.md` | Claude CodeとCodexで共通のグローバルな指示。`~/.codex/AGENTS.md` にリンクする。特定のツールにしかない機能の話は書かない |

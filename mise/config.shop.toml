@@ -6,7 +6,7 @@
 "brew:ghq" = "latest"
 "brew:git-filter-repo" = "latest"
 "brew:gitleaks" = "latest"
-# claude/statusline.sh reads Claude Code's status JSON with it
+# claude/scripts/statusline.sh reads Claude Code's status JSON with it
 "brew:jq" = "latest"
 "brew:just" = "latest"
 "brew:lazygit" = "latest"
@@ -28,7 +28,8 @@
 "~/Library/Application Support/Code/User/settings.json" = { source = "~/development/config-files/vscode/settings.json" }
 "~/Library/Application Support/Code/User/keybindings.json" = { source = "~/development/config-files/vscode/keybindings.json" }
 "~/.claude/CLAUDE.md" = { source = "~/development/config-files/claude/CLAUDE.md" }
-"~/.claude/statusline.sh" = { source = "~/development/config-files/claude/statusline.sh" }
+"~/.claude/scripts/block-dangerous-commands.sh" = { source = "~/development/config-files/claude/scripts/block-dangerous-commands.sh" }
+"~/.claude/scripts/statusline.sh" = { source = "~/development/config-files/claude/scripts/statusline.sh" }
 "~/.claude/keybindings.json" = { source = "~/development/config-files/claude/keybindings.json" }
 # Claude Code and Orca rewrite settings.json: merge in the shared keys, keep the rest
 "~/.claude/settings.json/shared" = { source = "~/development/config-files/claude/settings.json", merge = true }

@@ -43,5 +43,5 @@ skills:
 
 # Check the shell scripts and look for secrets in the working tree
 lint:
-	shellcheck scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh claude/statusline.sh
+	shellcheck scripts/bootstrap.sh scripts/install-skills.sh scripts/tests/test-bootstrap.sh scripts/tests/test-block-dangerous-commands.sh claude/scripts/block-dangerous-commands.sh claude/scripts/statusline.sh
 	gitleaks dir --no-banner .
