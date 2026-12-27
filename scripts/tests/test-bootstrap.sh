@@ -368,25 +368,21 @@ s = json.load(open(sys.argv[1]))
 # Hooks installed by Orca stay in that Mac's file. allow is shared and replaces each Mac's
 # list wholesale on merge, so a rule worth keeping is added here.
 assert s["permissions"].get("allow"), "allow is not shared"
-# Pushing waits for a yes each time rather than being impossible: Anthropic's own
-# example puts git push under ask.
-assert "Bash(git push *)" in s["permissions"].get("ask", []), "git push does not ask first"
+# ask prompts even in auto mode, and prompts that are always approved stop being read. Only
+# pushing, which publishes commits, waits for a yes; auto mode judges the rest.
+# ask replaces each Mac's list wholesale on merge, so the key has to stay.
+assert s["permissions"].get("ask") == ["Bash(git push *)"], "ask holds something other than git push"
+assert s["permissions"].get("defaultMode") == "auto", "auto mode does not judge what ask leaves out"
 assert not any("git push" in r for r in s["permissions"]["deny"]), "git push is denied outright"
-# ask replaces each Mac's list wholesale on merge, so every rule the user asks on lives here.
-for rule in ["Bash(gh pr create *)", "Bash(git rebase *)", "Bash(git reset *)", "Bash(rm *)"]:
-    assert rule in s["permissions"]["ask"], f"{rule} does not ask first"
-# Claude Code saves long tool output under ~/.claude/projects and reads it back; ask beats
-# allow, so asking on all of ~/.claude would ask on every one of those reads.
-assert "Read(~/.claude/**)" not in s["permissions"]["ask"], "reading saved tool output asks every time"
 deny = s["permissions"]["deny"]
 # Bash rules match each subcommand on its own and redirects go to file rules, so a rule
 # with a pipe or starting with > never matches; argument patterns are easy to sidestep.
 assert not [r for r in deny if "|" in r or r.startswith("Bash(>")], "a deny rule can never match"
 assert not [r for r in deny if r.startswith("Bash(curl -")], "a curl argument rule stands in for the sandbox"
-assert not any("git reset" in r for r in deny), "git reset is denied rather than asked"
+assert not any("git reset" in r for r in deny), "git reset is denied outright"
 # A single leading / is relative to the settings file (~/.claude here); // is the real root.
 import re
-assert not [r for r in deny + s["permissions"]["ask"] if re.match(r"(Read|Edit)\(/[^/]", r)], "a path rule meant to be absolute starts with one /"
+assert not [r for r in deny if re.match(r"(Read|Edit)\(/[^/]", r)], "a path rule meant to be absolute starts with one /"
 assert "Edit(//etc/**)" in deny, "/etc is not protected from edits"
 # Bypass mode is disabled, so skipping its warning means nothing.
 assert "skipDangerousModePermissionPrompt" not in s, "skipDangerousModePermissionPrompt is set"
