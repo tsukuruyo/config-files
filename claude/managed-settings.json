@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"/Library/Application Support/ClaudeCode/block-dangerous-commands.sh\""
+            "command": "\"/Library/Application Support/ClaudeCode/scripts/block-dangerous-commands.sh\""
           }
         ]
       }
