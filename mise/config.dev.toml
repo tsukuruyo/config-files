@@ -56,7 +56,6 @@ pnpm = "12"
 "~/Library/Application Support/Code/User/settings.json" = { source = "~/development/config-files/vscode/settings.json" }
 "~/Library/Application Support/Code/User/keybindings.json" = { source = "~/development/config-files/vscode/keybindings.json" }
 "~/.claude/CLAUDE.md" = { source = "~/development/config-files/claude/CLAUDE.md" }
-"~/.claude/scripts/block-dangerous-commands.sh" = { source = "~/development/config-files/claude/scripts/block-dangerous-commands.sh" }
 "~/.claude/scripts/statusline.sh" = { source = "~/development/config-files/claude/scripts/statusline.sh" }
 "~/.claude/keybindings.json" = { source = "~/development/config-files/claude/keybindings.json" }
 # Claude Code and Orca rewrite settings.json: merge in the shared keys, keep the rest

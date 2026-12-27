@@ -22,6 +22,7 @@ install-etc:
 	sudo install -m 644 -o root -g wheel codex/requirements.toml /etc/codex/requirements.toml
 	# ClaudeCode
 	sudo mkdir -p "/Library/Application Support/ClaudeCode"
+	sudo install -m 755 -o root -g wheel claude/scripts/block-dangerous-commands.sh "/Library/Application Support/ClaudeCode/block-dangerous-commands.sh"
 	sudo install -m 644 -o root -g admin claude/managed-settings.json "/Library/Application Support/ClaudeCode/managed-settings.json"
 
 # Pull the latest config and apply it

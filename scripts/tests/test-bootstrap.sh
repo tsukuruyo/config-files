@@ -273,7 +273,6 @@ for pair in .gitconfig:.gitconfig .config/git/ignore:git/ignore \
   .config/starship.toml:starship/starship.toml \
   .config/ghostty/config:ghostty/config .vimrc:.vimrc \
   .claude/CLAUDE.md:claude/CLAUDE.md .claude/scripts/statusline.sh:claude/scripts/statusline.sh \
-  .claude/scripts/block-dangerous-commands.sh:claude/scripts/block-dangerous-commands.sh \
   .claude/keybindings.json:claude/keybindings.json \
   .npmrc:.npmrc .yarnrc.yml:.yarnrc.yml Library/Preferences/pnpm/config.yaml:pnpm/config.yaml \
   .codex/AGENTS.md:codex/AGENTS.md .codex/keybindings.json:codex/keybindings.json; do
