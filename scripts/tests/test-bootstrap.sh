@@ -437,6 +437,17 @@ grep -qx 'followUpQueueMode = "steer"' "$live" 2>/dev/null || fail "~/.codex/con
   fail "~/.codex/config.toml lost what Codex wrote there"
 grep -qE '^(notify|\[mcp_servers|\[plugins|\[marketplaces)|/Users/' "$repo/codex/config.toml" 2>/dev/null &&
   fail "codex/config.toml holds what Codex writes for itself"
+# What Claude Code denies, Codex forbids too. The rules file is also valid Python.
+python3 -I - "$repo/claude/settings.json" "$repo/codex/user.rules" <<'PY' || fail "codex/user.rules does not forbid every command claude/settings.json denies"
+import json, sys
+rules = []
+exec(open(sys.argv[2]).read(), {"prefix_rule": lambda **rule: rules.append(rule)})
+forbidden = [[p if isinstance(p, list) else [p] for p in r["pattern"]] for r in rules if r["decision"] == "forbidden"]
+denied = [r[len("Bash("):-1].split() for r in json.load(open(sys.argv[1]))["permissions"]["deny"] if r.startswith("Bash(")]
+missing = [" ".join(d) for d in denied
+           if not any(len(f) <= len(d) and all(w in p for w, p in zip(d, f)) for f in forbidden)]
+assert denied and not missing, missing
+PY
 # AGENTS.md is for Codex: no Claude Code tools, no unfilled placeholders.
 grep -qE 'AskUserQuestion|\{\{' "$repo/codex/AGENTS.md" 2>/dev/null && fail "codex/AGENTS.md names a Claude Code tool or a placeholder"
 # Orca has no settings file to manage, and scripts/bootstrap.sh installs the app:
