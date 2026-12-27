@@ -37,6 +37,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 
 - `make sync` を実行する。`git pull` してから `mise bootstrap` を実行し、宣言との差分だけが適用される
 - `codex/requirements.toml`・`claude/managed-settings.json`・`claude/scripts/block-dangerous-commands.sh` のどれかが変わったときは、`make sync` のあとに `make install-etc` を実行する。`/etc/codex` と `/Library/Application Support/ClaudeCode` に書き込むので、sudoのパスワードを聞かれる
+- `make upgrade` を実行すると、Homebrewのパッケージとmiseのツールを新しくし、使われなくなった依存パッケージ・古い版・ダウンロードのキャッシュを消す
 - `make plan` で、`mise bootstrap` が何を変えるかを実行前に確かめられる。`make status` で、それぞれの部分の状態を見られる
 - コミットする前に `make lint` を実行する。shellcheckでシェルスクリプトを検査し、gitleaksで作業ツリーに秘密がないかを探す
 
@@ -44,7 +45,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 
 | ファイル | 役割 |
 | --- | --- |
-| `Makefile` | このリポジトリのタスク（`bootstrap`・`plan`・`status`・`sync`・`lint`・`skills`）。新しいMacで最初から使えるタスクランナーはmakeだけなので、justfileではなくmakeにする。`brew:just` は、ほかのリポジトリで使うために入れている |
+| `Makefile` | このリポジトリのタスク（`bootstrap`・`plan`・`status`・`install-etc`・`sync`・`upgrade`・`skills`・`lint`）。新しいMacで最初から使えるタスクランナーはmakeだけなので、justfileではなくmakeにする。`brew:just` は、ほかのリポジトリで使うために入れている |
 | `scripts/bootstrap.sh` | Homebrew・mise・Orcaとsbx（開発Macだけ）を入れ、`mise/` を `~/.config/mise` にリンクする |
 | `scripts/install-skills.sh` | Claude CodeとCodexのskillsを、skills CLI（`pnpx skills add`）で入れ直す。`make skills` で実行する |
 | `mise/config.toml` | すべてのMacで共通の設定。店のMacにも入れるもの（シェル・git・Ghostty・VS Code・Claude CodeとCodex・goとpython・macOSの設定・Chromeなどのアプリ）だけ |
@@ -57,6 +58,8 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `.gitconfig` | `~/.gitconfig` にリンクする。Macごとの設定は `~/.gitconfig.local` と `~/.gitconfig.work` に書く。最後でincludeするので、共通の設定をMacごとに上書きできる。diffはdelta（`brew:git-delta`）で表示する |
 | `git/ignore` | gitのグローバルなignore。gitが既定で読む `~/.config/git/ignore` にリンクする |
 | `lazygit/config.yml` | `~/Library/Application Support/lazygit/config.yml` にリンクする。裏でのfetchはBitwardenの承認を毎回求めるので、`git.autoFetch` を止めている。diffはdeltaで表示する |
+| `.zshenv` | `~/.zshenv` にリンクする。すべてのzshが最初に読む。環境変数（`LANG`・`EDITOR` と、Homebrew・Unity・.NETなどの動作）を書く |
+| `.zprofile` | `~/.zprofile` にリンクする。ログインシェルだけが読む。`PATH`（Homebrew・OrbStack・Android SDK・.NETのツール）を書く |
 | `.zshrc` | `~/.zshrc` にリンクする。すべてのMacで共通。Macごとの設定は `~/.zshrc.local` に書く。最後に読み込むので、共通の設定を上書きできる。miseのactivateもここで行うので、`mise` はシェルからそのまま使える |
 | `sheldon/plugins.toml` | zshのプラグイン。`~/.config/sheldon/plugins.toml` にリンクする。シェルの中で動くので、それぞれをタグかコミットに固定し、更新するときは固定を書き換える |
 | `starship/starship.toml` | プロンプトの設定。`~/.config/starship.toml` にリンクする |
@@ -68,13 +71,13 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 | `vscode/settings.json` / `vscode/keybindings.json` | VS Codeの設定。`~/Library/Application Support/Code/User/` にリンクする。Settings Syncは使わない。エディタのフォントはcaskで入れる |
 | `claude/CLAUDE.md` | Claude Codeのグローバルな指示。`~/.claude/CLAUDE.md` にリンクする。`@~/.codex/AGENTS.md` で共通の指示を読み込み、Claude Codeだけのこと（AskUserQuestionの使い方）を足す |
 | `claude/scripts/statusline.sh` | Claude Codeのステータスライン。`~/.claude/scripts/statusline.sh` にリンクする。jqを使う |
-| `claude/scripts/block-dangerous-commands.sh` | Claude CodeがBashで実行する前に、`rm -rf` や `git push --force` などの危険なコマンドを止めるhook。`claude/settings.json` に登録するとマージでOrcaの `PreToolUse` のhookが消えるので、`claude/managed-settings.json` に登録する。Claude Codeが書き換えられないように、`make install-etc` で `/Library/Application Support/ClaudeCode/scripts/` にroot所有でコピーする。jqを使う。変えたら `scripts/tests/test-block-dangerous-commands.sh` で確かめる |
+| `claude/scripts/block-dangerous-commands.sh` | Claude CodeとCodexがシェルのコマンドを実行する前に、`rm -rf` や `git push --force` などの危険なものを止めるhook。Claude Codeは `claude/managed-settings.json`、Codexは `codex/requirements.toml` に登録し、同じファイルを動かす。`claude/settings.json` に登録すると、マージでOrcaの `PreToolUse` のhookが消える。Claude CodeとCodexが書き換えられないように、`make install-etc` で `/Library/Application Support/ClaudeCode/scripts/` にroot所有でコピーする。jqを使う。変えたら `scripts/tests/test-block-dangerous-commands.sh` で確かめる |
 | `claude/keybindings.json` | Claude Codeのキーの割り当て。`~/.claude/keybindings.json` にリンクする |
 | `claude/settings.json` | Claude Codeの設定のうち、すべてのMacで共通のキーだけ。Claude CodeやOrcaが書き換えるので、`~/.claude/settings.json` はリンクにせず、mise bootstrapがこのキーだけをマージする。権限の `allow` もすべてのMacで共通にする。Orcaのhooksは、Macごとのファイルに残す。`ask` はauto modeでも必ず確認が出るので `git push` だけにし、ほかはauto modeの判定に任せる |
 | `codex/AGENTS.md` | Claude CodeとCodexで共通のグローバルな指示。`~/.codex/AGENTS.md` にリンクする。特定のツールにしかない機能の話は書かない |
 | `codex/keybindings.json` | Codexのキーの割り当て。`~/.codex/keybindings.json` にリンクする |
 | `codex/config.toml` | Codexの設定のうち、手で選んだキーだけ（推論の強さ・承認の方針・コマンドに渡さない環境変数・読み取りを禁止する場所・`[desktop]`）。Codexがnotify・プラグイン・MCPサーバー（アプリの中のパス入り）を書くので、`~/.codex/config.toml` はリンクにせずマージする。読み取りの禁止は `claude/settings.json` の `Read` のdenyと同じ場所にする |
-| `codex/user.rules` | Codexがコマンドを実行する前の確認・禁止。`~/.codex/rules/user.rules` にリンクする。`claude/settings.json` の `permissions` の `deny`・`allow` のうちコマンドのものと同じにする。`prompt` は人への確認ではなくCodexの自動レビューに回す指定なので、`ask` とは揃えない。`codex execpolicy check --rules codex/user.rules -- <コマンド>` で判定を確かめられる |
+| `codex/user.rules` | Codexがコマンドを実行する前の確認・禁止。`~/.codex/rules/user.rules` にリンクする。`claude/settings.json` の `permissions` の `deny` にあるコマンドは、ここでも禁止にする（`scripts/tests/test-bootstrap.sh` で確かめる）。先頭から順に語を比べるだけなので、`git -C . reset --hard` のような書き方はhookで止める。`prompt` は人への確認ではなくCodexの自動レビューに回す指定なので、`ask` とは揃えない。`codex execpolicy check --rules codex/user.rules -- <コマンド>` で判定を確かめられる |
 | `AGENTS.md` / `CLAUDE.md` | このリポジトリで作業するときの指示。中身は `AGENTS.md` に書き、`CLAUDE.md` は `@AGENTS.md` で読み込むだけ |
 
 ## AIの設定
@@ -86,7 +89,7 @@ Macのdotfiles・パッケージ・設定を、[mise bootstrap](https://mise.jdx
 - `~/.claude/settings.json` の共通のキーを変えたら `claude/settings.json` にも反映する。マージは `claude/settings.json` にあるキーだけを見るので、そこから消したキーは各Macのファイルに残る
 - 配列（`permissions` の `allow`・`ask`・`deny` など）はマージせず、`claude/settings.json` の内容で丸ごと置き換わる。`~/.claude/settings.json` に入った `allow` のうち残したいものは、`claude/settings.json` に足す
 - `codex/config.toml` も同じくマージする。Codexの画面で `codex/config.toml` にあるキーを変えたら、`codex/config.toml` にも反映する。反映しないと、次のmise bootstrapでリポジトリの値に戻る
-- `claude/settings.json` の権限の `deny`・`allow` を変えたら、Codexの `codex/user.rules`（コマンド）と `codex/config.toml`（読み取りの禁止・環境変数）にも反映する
+- `claude/settings.json` の権限の `deny` を変えたら、Codexの `codex/user.rules`（コマンド）と `codex/config.toml`（読み取りの禁止・環境変数）にも反映する
 - Orcaはアプリ本体だけを、`scripts/bootstrap.sh` がstablyaiのtapのcask（`brew install --cask stablyai/orca/orca`）で入れる。miseの宣言にしないのは、外部のtapのcaskをmiseが読むにはRuby 3以上が要り、新しいMacにはないため（brewは同梱のRubyを使う）。手で入れたOrcaがあれば何もしない。Orcaは自分で更新する。設定はアプリの中（IndexedDBなど）にあり、ファイルとしては管理できない。`~/.orca/agent-hooks/` やClaude Codeのhooksは、Orcaが自分で入れる
 
 ## macOSの設定

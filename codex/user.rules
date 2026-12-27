@@ -86,3 +86,19 @@ prefix_rule(
     justification = "Not allowed for agents. Report the command for the user to run instead",
     match = ["kubectl get pods", "pkill node", "ssh example.com", "sudo ls"],
 )
+
+prefix_rule(
+    pattern = ["orca", ["computer", "eval", "exec", "plugin"]],
+    decision = "forbidden",
+    justification = "Not allowed for agents. Report the command for the user to run instead",
+    match = ["orca computer click", "orca exec ls"],
+    not_match = ["orca worktree list"],
+)
+
+prefix_rule(
+    pattern = ["sbx", ["cp", "login", "logout", "policy", "reset", "secret"]],
+    decision = "forbidden",
+    justification = "Not allowed for agents. Report the command for the user to run instead",
+    match = ["sbx login", "sbx policy ls"],
+    not_match = ["sbx ls"],
+)
